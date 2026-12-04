@@ -16,7 +16,9 @@ student node  ==(channel, funded by student, public=false)==>  HUB  ==(channel, 
 * Each student node opens a channel to the hub when the student tops up.
 * All payments are two hops. Student node to hub, hub to tutor node.
 
-## Configuration constants (single source of truth)
+## Configuration constants (Fiber core)
+
+The complete registry of every constant, environment variable and secret is [`specs/constants.md`](../../specs/constants.md). Where the two differ, the registry wins (DR-014). The table below keeps the Fiber core values for reading this document on its own.
 
 | Name | Default | Notes |
 |---|---|---|

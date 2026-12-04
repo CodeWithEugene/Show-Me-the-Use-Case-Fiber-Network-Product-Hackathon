@@ -9,7 +9,9 @@ How to run real sessions with real tutors and students on 13 and 14 December. Th
 3. Agree a session time with each tutor and their student. Prefer short sessions (20 to 30 minutes) of real tutoring.
 4. Pre fund each student with a mock top up so they do not wait for a channel during the session.
 5. Make sure every tutor is "Ready to get paid" before the day.
-6. Get consent for anonymised quotes and screenshots, and for named quotes where people agree.
+6. Get consent for anonymised quotes and screenshots, and for named quotes where people agree. Record it in the research registry (spec 015), including consent to appear in the video.
+7. Pilot participants are adults. A parent may run the account for a child and pay for the child's sessions, giving the child's first name only (DR-035).
+8. The pilot window is 13 to 15 December, Nairobi time (`PILOT_WINDOW_START` and `PILOT_WINDOW_END`).
 
 ## On the day
 

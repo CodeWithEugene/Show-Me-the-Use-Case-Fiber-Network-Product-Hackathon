@@ -85,7 +85,7 @@ You only pay for the minutes you get. If the call drops, the meter stops.
 
 ### Testnet banner
 
-Testnet demo. No real money moves. Payments in this demo are real Fiber Network payments using test tokens.
+Testnet demo. No real money moves. Payments in this demo are real Fiber Network payments with test money that has no value.
 
 ## Accessibility
 

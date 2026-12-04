@@ -1,0 +1,803 @@
+# OpenAPI 3.1 outline of the Dakika public API v1.
+# Design source for the zod route schemas in server/src/developers/v1/schemas.ts.
+# The published document is generated from those routes into server/openapi/public-v1.json (research R10).
+# x-dakika-availability marks hackathon (mvp) and later operations. Later operations are not served in the hackathon.
+# Paths are relative to the server URL, which already ends in /v1.
+openapi: 3.1.0
+info:
+  title: Dakika API
+  version: "2026-12-18"
+  summary: Pay by the minute live sessions for your product. Test mode only.
+  description: |
+    Create session links for your students, embed the room, read sessions, receipts, bookings and balances,
+    and receive signed webhooks for every paid minute. All keys are test mode (`dk_test_`) on a test network
+    with demo money. Amounts are integer shannons as decimal strings. Times are UTC ISO 8601.
+    Server side only. Browser calls are refused because no cross origin headers are sent.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.dakika.codewitheugene.top/v1
+    description: Test mode
+security:
+  - bearerAuth: []
+tags:
+  - name: Account
+  - name: Rooms
+  - name: Session links
+  - name: Sessions
+  - name: Bookings
+  - name: Balance
+  - name: Events
+  - name: Webhook endpoints
+
+paths:
+  /account:
+    get:
+      operationId: getAccount
+      tags: [Account]
+      summary: Retrieve the account that owns this key
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters: [{ $ref: "#/components/parameters/DakikaVersion" }]
+      responses:
+        "200": { description: The account, headers: { $ref: "#/components/x-standard-headers" }, content: { application/json: { schema: { $ref: "#/components/schemas/Account" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /tutor:
+    get:
+      operationId: getTutor
+      tags: [Account]
+      summary: Retrieve the account's tutor profile
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters: [{ $ref: "#/components/parameters/DakikaVersion" }]
+      responses:
+        "200": { description: The tutor profile, content: { application/json: { schema: { $ref: "#/components/schemas/Tutor" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }   # code not_a_tutor
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /balance:
+    get:
+      operationId: getBalance
+      tags: [Balance]
+      summary: Retrieve the account's balance (read only)
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters: [{ $ref: "#/components/parameters/DakikaVersion" }]
+      responses:
+        "200": { description: The balance, content: { application/json: { schema: { $ref: "#/components/schemas/Balance" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }   # balance source unreachable
+
+  /rooms:
+    get:
+      operationId: listRooms
+      tags: [Rooms]
+      summary: List the account's rooms
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/StartingAfter" }
+      responses:
+        "200": { description: A list of rooms, content: { application/json: { schema: { $ref: "#/components/schemas/RoomList" } } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /rooms/{room_id}:
+    get:
+      operationId: getRoom
+      tags: [Rooms]
+      summary: Retrieve a room
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { name: room_id, in: path, required: true, schema: { $ref: "#/components/schemas/RoomId" } }
+      responses:
+        "200": { description: The room, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /session_links:
+    post:
+      operationId: createSessionLink
+      tags: [Session links]
+      summary: Create a session link for a student
+      description: |
+        Returns a link the student opens in a new tab (`url`) or inside your page (`embed_url`).
+        The student signs in, sees the tutor's current rate, sets a cap and starts. One student per link.
+      x-dakika-availability: mvp
+      x-dakika-scope: write
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SessionLinkCreate" }
+            example:
+              client_reference_id: lesson_8812
+              metadata: { course: "B2 English", cohort: "dec-2026" }
+              expires_in_minutes: 120
+              suggested_cap_minutes: 45
+      responses:
+        "201":
+          description: The new session link
+          headers:
+            Idempotent-Replayed: { $ref: "#/components/headers/IdempotentReplayed" }
+          content: { application/json: { schema: { $ref: "#/components/schemas/SessionLink" } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }   # parameter_invalid, parameter_unknown, idempotency_key_required, idempotency_key_reused, metadata_too_large
+        "401": { $ref: "#/components/responses/Authentication" }
+        "403": { $ref: "#/components/responses/Permission" }       # insufficient_scope, not_a_tutor
+        "409": { $ref: "#/components/responses/Conflict" }         # tutor_not_ready, idempotency_request_in_progress
+        "429": { $ref: "#/components/responses/RateLimited" }
+    get:
+      operationId: listSessionLinks
+      tags: [Session links]
+      summary: List session links
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/StartingAfter" }
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/SessionLinkState" } }
+        - { name: client_reference_id, in: query, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200": { description: A list of session links, content: { application/json: { schema: { $ref: "#/components/schemas/SessionLinkList" } } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /session_links/{sln_id}:
+    get:
+      operationId: getSessionLink
+      tags: [Session links]
+      summary: Retrieve a session link
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { name: sln_id, in: path, required: true, schema: { $ref: "#/components/schemas/SessionLinkId" } }
+      responses:
+        "200": { description: The session link, content: { application/json: { schema: { $ref: "#/components/schemas/SessionLink" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /session_links/{sln_id}/cancel:
+    post:
+      operationId: cancelSessionLink
+      tags: [Session links]
+      summary: Cancel an open session link
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+        - { name: sln_id, in: path, required: true, schema: { $ref: "#/components/schemas/SessionLinkId" } }
+      responses:
+        "200": { description: The cancelled link, content: { application/json: { schema: { $ref: "#/components/schemas/SessionLink" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "403": { $ref: "#/components/responses/Permission" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }   # session_link_in_use, session_link_completed, session_link_expired
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [Sessions]
+      summary: List sessions the account took part in
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/StartingAfter" }
+        - { name: room, in: query, schema: { $ref: "#/components/schemas/RoomId" } }
+        - { name: session_link, in: query, schema: { $ref: "#/components/schemas/SessionLinkId" } }
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/SessionState" } }
+        - { name: "created[gte]", in: query, schema: { type: string, format: date-time } }
+        - { name: "created[lt]", in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: A list of sessions, content: { application/json: { schema: { $ref: "#/components/schemas/SessionList" } } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }   # invalid_cursor, parameter_invalid
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /sessions/{ses_id}:
+    get:
+      operationId: getSession
+      tags: [Sessions]
+      summary: Retrieve a session
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { name: ses_id, in: path, required: true, schema: { $ref: "#/components/schemas/SessionId" } }
+      responses:
+        "200": { description: The session, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /sessions/{ses_id}/receipt:
+    get:
+      operationId: getSessionReceipt
+      tags: [Sessions]
+      summary: Retrieve the receipt of a session
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { name: ses_id, in: path, required: true, schema: { $ref: "#/components/schemas/SessionId" } }
+      responses:
+        "200": { description: The receipt, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /sessions/{ses_id}/end:
+    post:
+      operationId: endSession
+      tags: [Sessions]
+      summary: End a session as the tutor
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+        - { name: ses_id, in: path, required: true, schema: { $ref: "#/components/schemas/SessionId" } }
+      responses:
+        "200": { description: The ended session (ending is idempotent), content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "403": { $ref: "#/components/responses/Permission" }   # not_the_tutor
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [Bookings]
+      summary: List the account's bookings
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/StartingAfter" }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/BookingStatus" } }
+      responses:
+        "200": { description: A list of bookings, content: { application/json: { schema: { $ref: "#/components/schemas/BookingList" } } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /bookings/{bkg_id}:
+    get:
+      operationId: getBooking
+      tags: [Bookings]
+      summary: Retrieve a booking
+      x-dakika-availability: mvp
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { name: bkg_id, in: path, required: true, schema: { $ref: "#/components/schemas/BookingId" } }
+      responses:
+        "200": { description: The booking, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /booking_links:
+    post:
+      operationId: createBookingLink
+      tags: [Bookings]
+      summary: Create a link to the tutor's booking page with metadata
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/SessionLinkCreate" } } }
+      responses:
+        "201": { description: The booking link (shape mirrors SessionLink with object booking_link) }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Authentication" }
+        "403": { $ref: "#/components/responses/Permission" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [Events]
+      summary: List events for the account (retention window)
+      x-dakika-availability: later
+      x-dakika-scope: read
+      parameters:
+        - { $ref: "#/components/parameters/DakikaVersion" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/StartingAfter" }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/EventType" } }
+      responses:
+        "200": { description: A list of events, content: { application/json: { schema: { $ref: "#/components/schemas/EventList" } } } }
+        "401": { $ref: "#/components/responses/Authentication" }
+
+  /events/{evt_id}:
+    get:
+      operationId: getEvent
+      tags: [Events]
+      summary: Retrieve an event
+      x-dakika-availability: later
+      x-dakika-scope: read
+      parameters:
+        - { name: evt_id, in: path, required: true, schema: { type: string, pattern: "^evt_[0-9A-Za-z]{22}$" } }
+      responses:
+        "200": { description: The event, content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /webhook_endpoints:
+    get:
+      operationId: listWebhookEndpoints
+      tags: [Webhook endpoints]
+      x-dakika-availability: later
+      x-dakika-scope: read
+      responses:
+        "200": { description: A list of endpoints, content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpointList" } } } }
+    post:
+      operationId: createWebhookEndpoint
+      tags: [Webhook endpoints]
+      description: Returns `secret` once.
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpointCreate" } } }
+      responses:
+        "201": { description: The endpoint with its secret, content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpointWithSecret" } } } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }   # url_not_https, url_not_public, endpoint_limit_reached
+        "403": { $ref: "#/components/responses/Permission" }   # demo_webhooks_disabled (DR-045)
+  /webhook_endpoints/{whe_id}:
+    get:
+      operationId: getWebhookEndpoint
+      tags: [Webhook endpoints]
+      x-dakika-availability: later
+      x-dakika-scope: read
+      parameters: [{ name: whe_id, in: path, required: true, schema: { type: string, pattern: "^whe_[0-9A-Za-z]{22}$" } }]
+      responses:
+        "200": { description: The endpoint, content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpoint" } } } }
+    post:
+      operationId: updateWebhookEndpoint
+      tags: [Webhook endpoints]
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+        - { name: whe_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpointUpdate" } } }
+      responses:
+        "200": { description: The updated endpoint, content: { application/json: { schema: { $ref: "#/components/schemas/WebhookEndpoint" } } } }
+    delete:
+      operationId: deleteWebhookEndpoint
+      tags: [Webhook endpoints]
+      x-dakika-availability: later
+      x-dakika-scope: write
+      parameters: [{ name: whe_id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Deleted, content: { application/json: { schema: { type: object, properties: { id: { type: string }, object: { const: webhook_endpoint }, deleted: { const: true } } } } } }
+
+webhooks:
+  # Full catalogue and payload rules are in webhooks.md. Generated from server/src/developers/webhooks/catalog.ts.
+  session.started:
+    post:
+      x-dakika-availability: mvp
+      parameters: { $ref: "#/components/x-webhook-headers" }
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/EventSessionStarted" } } } }
+      responses: { "200": { description: Return any 2xx within 10 seconds } }
+  session.minute_paid:
+    post:
+      x-dakika-availability: mvp
+      parameters: { $ref: "#/components/x-webhook-headers" }
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/EventSessionMinutePaid" } } } }
+      responses: { "200": { description: Return any 2xx within 10 seconds } }
+  session.ended:
+    post:
+      x-dakika-availability: mvp
+      parameters: { $ref: "#/components/x-webhook-headers" }
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/EventSessionEnded" } } } }
+      responses: { "200": { description: Return any 2xx within 10 seconds } }
+  endpoint.test:
+    post:
+      x-dakika-availability: mvp
+      parameters: { $ref: "#/components/x-webhook-headers" }
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/EventEndpointTest" } } } }
+      responses: { "200": { description: Return any 2xx within 10 seconds } }
+  # Later types (session.paused, session.resumed, booking.*, deposit.*, receipt.ready, tutor.ready, withdrawal.completed)
+  # use the same Event envelope with the object listed in webhooks.md.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "Secret key `dk_test_` followed by 43 letters and digits. Server side only."
+
+  parameters:
+    DakikaVersion:
+      name: Dakika-Version
+      in: header
+      required: false
+      schema: { type: string, enum: ["2026-12-18"], default: "2026-12-18" }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique per logical write. Stored 24 hours per account. A V4 UUID is recommended.
+      schema: { type: string, minLength: 1, maxLength: 255, pattern: "^[\\x21-\\x7E]+$" }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    StartingAfter:
+      name: starting_after
+      in: query
+      description: Id of the last object on the previous page.
+      schema: { type: string }
+
+  headers:
+    RequestId: { schema: { type: string, pattern: "^req_[0-9A-Za-z]{22}$" }, description: X-Request-Id, on every response }
+    DakikaVersion: { schema: { type: string }, description: The version used to render the response }
+    RateLimitLimit: { schema: { type: integer }, description: RateLimit-Limit }
+    RateLimitRemaining: { schema: { type: integer }, description: RateLimit-Remaining }
+    RateLimitReset: { schema: { type: integer }, description: RateLimit-Reset, seconds until the window resets }
+    RetryAfter: { schema: { type: integer }, description: Retry-After seconds, on 429 }
+    IdempotentReplayed: { schema: { type: string, const: "true" }, description: Present when the response is a stored replay }
+
+  x-standard-headers:
+    X-Request-Id: { $ref: "#/components/headers/RequestId" }
+    Dakika-Version: { $ref: "#/components/headers/DakikaVersion" }
+    RateLimit-Limit: { $ref: "#/components/headers/RateLimitLimit" }
+    RateLimit-Remaining: { $ref: "#/components/headers/RateLimitRemaining" }
+    RateLimit-Reset: { $ref: "#/components/headers/RateLimitReset" }
+
+  x-webhook-headers:
+    - { name: webhook-id, in: header, required: true, schema: { type: string, pattern: "^evt_[0-9A-Za-z]{22}$" } }
+    - { name: webhook-timestamp, in: header, required: true, schema: { type: string, pattern: "^[0-9]+$" } }
+    - { name: webhook-signature, in: header, required: true, schema: { type: string, description: "Space separated list of v1,<base64>" } }
+
+  responses:
+    InvalidRequest: { description: invalid_request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Authentication: { description: authentication, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Permission: { description: permission, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: not_found, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: conflict, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    RateLimited:
+      description: rate_limited
+      headers: { Retry-After: { $ref: "#/components/headers/RetryAfter" } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unavailable: { description: fiber_unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  schemas:
+    # Identifiers (001/FR-019, 22 base62 characters after the prefix)
+    UserId: { type: string, pattern: "^usr_[0-9A-Za-z]{22}$" }
+    TutorId: { type: string, pattern: "^tut_[0-9A-Za-z]{22}$" }
+    RoomId: { type: string, pattern: "^room_[0-9A-Za-z]{22}$" }
+    SessionId: { type: string, pattern: "^ses_[0-9A-Za-z]{22}$" }
+    SessionLinkId: { type: string, pattern: "^sln_[0-9A-Za-z]{22}$" }
+    BookingId: { type: string, pattern: "^bkg_[0-9A-Za-z]{22}$" }
+    ApiKeyId: { type: string, pattern: "^key_[0-9A-Za-z]{22}$" }
+    Amount: { type: string, pattern: "^(0|[1-9][0-9]*)$", description: Integer shannons as a decimal string }
+    Currency: { type: string, enum: [CKB, RUSD] }
+    Timestamp: { type: string, format: date-time, description: UTC with Z and milliseconds }
+    Metadata:
+      type: object
+      maxProperties: 20
+      propertyNames: { minLength: 1, maxLength: 40 }
+      additionalProperties: { type: string, maxLength: 500 }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [type, code, message, request_id]
+          properties:
+            type: { type: string, enum: [invalid_request, authentication, permission, not_found, conflict, rate_limited, payment_failed, fiber_unavailable, internal] }
+            code: { type: string, description: "See the error code table in contracts/README.md" }
+            message: { type: string }
+            request_id: { type: string }
+            param: { type: string }
+            doc_url: { type: string, format: uri }
+      example:
+        error: { type: permission, code: insufficient_scope, message: "This key can only read. Create a key with write scope to create session links.", request_id: req_3c9Xn0mQe2s7Lr8Tz1Kp4a, doc_url: "https://dakika.codewitheugene.top/developers/docs/errors#insufficient_scope" }
+
+    ListBase:
+      type: object
+      required: [object, data, has_more, url]
+      properties:
+        object: { const: list }
+        has_more: { type: boolean }
+        url: { type: string }
+
+    Account:
+      type: object
+      required: [id, object, livemode, role, display_name, tutor, key]
+      properties:
+        id: { $ref: "#/components/schemas/UserId" }
+        object: { const: account }
+        livemode: { const: false }
+        role: { type: string, enum: [tutor, student, operator] }
+        display_name: { type: string }
+        tutor: { oneOf: [{ $ref: "#/components/schemas/TutorId" }, { type: "null" }] }
+        key:
+          type: object
+          properties:
+            id: { $ref: "#/components/schemas/ApiKeyId" }
+            scope: { type: string, enum: [read, write] }
+            mode: { const: test }
+
+    Tutor:
+      type: object
+      required: [id, object, livemode, slug, subject, rate_per_minute, currency, can_receive, room]
+      properties:
+        id: { $ref: "#/components/schemas/TutorId" }
+        object: { const: tutor }
+        livemode: { const: false }
+        slug: { type: string }
+        display_name: { type: string }
+        subject: { type: string }
+        rate_per_minute: { $ref: "#/components/schemas/Amount" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        can_receive: { type: boolean, description: "True when the tutor's payment account is ready to be paid" }
+        room: { $ref: "#/components/schemas/RoomId" }
+
+    Balance:
+      type: object
+      required: [object, livemode, available, currency, as_of]
+      properties:
+        object: { const: balance }
+        livemode: { const: false }
+        available: { $ref: "#/components/schemas/Amount" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        as_of: { $ref: "#/components/schemas/Timestamp" }
+
+    Room:
+      type: object
+      required: [id, object, livemode, tutor, url, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/RoomId" }
+        object: { const: room }
+        livemode: { const: false }
+        tutor: { $ref: "#/components/schemas/TutorId" }
+        url: { type: string, format: uri, example: "https://dakika.codewitheugene.top/r/amina-maths" }
+        call_mode: { type: string, enum: [embedded, own_call] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    RoomList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Room" } } } }
+
+    SessionLinkState: { type: string, enum: [open, in_use, completed, expired, cancelled] }
+    SessionLinkCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        client_reference_id: { type: string, minLength: 1, maxLength: 200 }
+        metadata: { $ref: "#/components/schemas/Metadata" }
+        expires_in_minutes: { type: integer, minimum: 5, maximum: 10080, default: 1440 }
+        suggested_cap_minutes: { type: integer, minimum: 1, maximum: 600 }
+    SessionLink:
+      type: object
+      required: [id, object, livemode, state, tutor, room, rate_per_minute, currency, url, embed_url, expires_at, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/SessionLinkId" }
+        object: { const: session_link }
+        livemode: { const: false }
+        state: { $ref: "#/components/schemas/SessionLinkState" }
+        tutor: { $ref: "#/components/schemas/TutorId" }
+        room: { $ref: "#/components/schemas/RoomId" }
+        rate_per_minute: { $ref: "#/components/schemas/Amount", description: "The tutor's rate when the link was created. Informational. The rate charged is the one the student sees and starts at" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        client_reference_id: { type: ["string", "null"] }
+        metadata: { $ref: "#/components/schemas/Metadata" }
+        suggested_cap_minutes: { type: ["integer", "null"] }
+        url: { type: string, format: uri, example: "https://dakika.codewitheugene.top/r/amina-maths?link=sln_6Hq2..." }
+        embed_url: { type: string, format: uri, example: "https://dakika.codewitheugene.top/embed/sln_6Hq2..." }
+        session: { oneOf: [{ $ref: "#/components/schemas/SessionId" }, { type: "null" }] }
+        student: { oneOf: [{ $ref: "#/components/schemas/UserId" }, { type: "null" }] }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    SessionLinkList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/SessionLink" } } } }
+
+    SessionState: { type: string, enum: [created, preflight, running, paused, ended] }
+    PauseReason: { type: string, enum: [presence_lost, cap_reached, low_balance, payment_failed, service_interrupted, preflight_failed] }
+    EndReason: { type: string, enum: [ended_by_tutor, ended_by_student, ended_by_operator, abandoned, cap_declined, not_started, error] }
+    Session:
+      type: object
+      required: [id, object, livemode, state, tutor, student, room, rate_per_minute, currency, minutes_paid, deposit_minutes, total_paid, total_fees, total_spent, demo_speed, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/SessionId" }
+        object: { const: session }
+        livemode: { const: false }
+        state: { $ref: "#/components/schemas/SessionState" }
+        pause_reason: { oneOf: [{ $ref: "#/components/schemas/PauseReason" }, { type: "null" }] }
+        end_reason: { oneOf: [{ $ref: "#/components/schemas/EndReason" }, { type: "null" }] }
+        tutor: { $ref: "#/components/schemas/TutorId" }
+        student: { type: object, properties: { id: { $ref: "#/components/schemas/UserId" }, display_name: { type: string } } }
+        room: { $ref: "#/components/schemas/RoomId" }
+        booking: { oneOf: [{ $ref: "#/components/schemas/BookingId" }, { type: "null" }] }
+        session_link: { oneOf: [{ $ref: "#/components/schemas/SessionLinkId" }, { type: "null" }] }
+        client_reference_id: { type: ["string", "null"] }
+        metadata: { $ref: "#/components/schemas/Metadata" }
+        rate_per_minute: { $ref: "#/components/schemas/Amount" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        cap_amount: { oneOf: [{ $ref: "#/components/schemas/Amount" }, { type: "null" }], description: "Visible to the student's own key only" }
+        minutes_paid: { type: integer, minimum: 0 }
+        deposit_minutes: { type: integer, minimum: 0 }
+        total_paid: { $ref: "#/components/schemas/Amount" }
+        total_fees: { $ref: "#/components/schemas/Amount" }
+        total_spent: { $ref: "#/components/schemas/Amount" }
+        demo_speed: { type: boolean }
+        started_at: { oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }] }
+        ended_at: { oneOf: [{ $ref: "#/components/schemas/Timestamp" }, { type: "null" }] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    SessionList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Session" } } } }
+
+    ReceiptLine:
+      type: object
+      required: [kind, amount, fee, paid_at, payment_reference]
+      properties:
+        kind: { type: string, enum: [minute, deposit, bundle] }
+        minute: { type: ["integer", "null"], description: "Minute number for kind minute" }
+        minutes: { type: integer, description: "Minutes covered by this line" }
+        amount: { $ref: "#/components/schemas/Amount" }
+        fee: { $ref: "#/components/schemas/Amount" }
+        paid_at: { $ref: "#/components/schemas/Timestamp" }
+        payment_reference: { type: string }
+    Receipt:
+      type: object
+      required: [object, livemode, session, currency, lines, total_paid, total_fees, total_spent, final]
+      properties:
+        object: { const: receipt }
+        livemode: { const: false }
+        session: { $ref: "#/components/schemas/SessionId" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        lines: { type: array, items: { $ref: "#/components/schemas/ReceiptLine" } }
+        total_paid: { $ref: "#/components/schemas/Amount" }
+        total_fees: { $ref: "#/components/schemas/Amount" }
+        total_spent: { $ref: "#/components/schemas/Amount" }
+        final: { type: boolean, description: "True after receipt.ready" }
+
+    BookingStatus: { type: string, enum: [requested, confirmed, completed, student_no_show, tutor_no_show, missed, cancelled, failed], description: "Same values as 008's booking_status" }
+    Booking:
+      type: object
+      required: [id, object, livemode, status, tutor, student, start_at, duration_minutes, deposit]
+      properties:
+        id: { $ref: "#/components/schemas/BookingId" }
+        object: { const: booking }
+        livemode: { const: false }
+        status: { $ref: "#/components/schemas/BookingStatus" }
+        tutor: { $ref: "#/components/schemas/TutorId" }
+        student: { type: object, properties: { id: { $ref: "#/components/schemas/UserId" }, display_name: { type: string } } }
+        start_at: { $ref: "#/components/schemas/Timestamp" }
+        duration_minutes: { type: integer }
+        deposit:
+          type: object
+          properties:
+            amount: { $ref: "#/components/schemas/Amount" }
+            currency: { $ref: "#/components/schemas/Currency" }
+            status: { type: string, enum: [pending, held, settled, released, failed], description: "008's settling is shown as held and releasing as held until the node confirms" }
+        session: { oneOf: [{ $ref: "#/components/schemas/SessionId" }, { type: "null" }] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    BookingList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Booking" } } } }
+
+    EventType:
+      type: string
+      enum: [session.started, session.minute_paid, session.paused, session.resumed, session.ended, booking.created, booking.cancelled, deposit.held, deposit.settled, deposit.released, receipt.ready, tutor.ready, withdrawal.completed, endpoint.test]
+    Event:
+      type: object
+      required: [id, object, type, timestamp, api_version, livemode, data]
+      properties:
+        id: { type: string, pattern: "^evt_[0-9A-Za-z]{22}$" }
+        object: { const: event }
+        type: { $ref: "#/components/schemas/EventType" }
+        timestamp: { $ref: "#/components/schemas/Timestamp" }
+        api_version: { type: string }
+        livemode: { const: false }
+        data: { type: object, required: [object], properties: { object: { type: object } } }
+    EventList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/Event" } } } }
+    SessionMinute:
+      type: object
+      required: [object, session, minute, amount, fee, currency, payment_reference, paid_at, totals, demo_speed]
+      properties:
+        object: { const: session_minute }
+        session: { $ref: "#/components/schemas/SessionId" }
+        tutor: { $ref: "#/components/schemas/TutorId" }
+        session_link: { oneOf: [{ $ref: "#/components/schemas/SessionLinkId" }, { type: "null" }] }
+        client_reference_id: { type: ["string", "null"] }
+        metadata: { $ref: "#/components/schemas/Metadata" }
+        minute: { type: integer, minimum: 1 }
+        amount: { $ref: "#/components/schemas/Amount" }
+        fee: { $ref: "#/components/schemas/Amount", description: "Dakika's fee paid by the student on top" }
+        currency: { $ref: "#/components/schemas/Currency" }
+        payment_reference: { type: string }
+        paid_at: { $ref: "#/components/schemas/Timestamp" }
+        totals:
+          type: object
+          properties:
+            minutes_paid: { type: integer }
+            total_paid: { $ref: "#/components/schemas/Amount" }
+            total_fees: { $ref: "#/components/schemas/Amount" }
+        demo_speed: { type: boolean }
+    EventSessionStarted:
+      allOf: [{ $ref: "#/components/schemas/Event" }, { properties: { type: { const: session.started }, data: { properties: { object: { $ref: "#/components/schemas/Session" } } } } }]
+    EventSessionMinutePaid:
+      allOf: [{ $ref: "#/components/schemas/Event" }, { properties: { type: { const: session.minute_paid }, data: { properties: { object: { $ref: "#/components/schemas/SessionMinute" } } } } }]
+    EventSessionEnded:
+      allOf: [{ $ref: "#/components/schemas/Event" }, { properties: { type: { const: session.ended }, data: { properties: { object: { $ref: "#/components/schemas/Session" } } } } }]
+    EventEndpointTest:
+      allOf: [{ $ref: "#/components/schemas/Event" }, { properties: { type: { const: endpoint.test }, data: { properties: { object: { type: object, properties: { object: { const: endpoint_test }, endpoint: { type: string }, message: { type: string } } } } } } }]
+
+    WebhookEndpointCreate:
+      type: object
+      required: [url]
+      additionalProperties: false
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+        description: { type: string, maxLength: 200 }
+        enabled_events: { type: array, items: { type: string }, default: ["*"] }
+    WebhookEndpointUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+        description: { type: string, maxLength: 200 }
+        state: { type: string, enum: [enabled, disabled] }
+        enabled_events: { type: array, items: { type: string } }
+    WebhookEndpoint:
+      type: object
+      required: [id, object, livemode, url, state, enabled_events, created_at]
+      properties:
+        id: { type: string, pattern: "^whe_[0-9A-Za-z]{22}$" }
+        object: { const: webhook_endpoint }
+        livemode: { const: false }
+        url: { type: string }
+        description: { type: ["string", "null"] }
+        state: { type: string, enum: [enabled, disabled] }
+        disabled_reason: { type: ["string", "null"], enum: [by_user, gone, failing, account_closed, null] }
+        enabled_events: { type: array, items: { type: string } }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+    WebhookEndpointWithSecret:
+      allOf:
+        - { $ref: "#/components/schemas/WebhookEndpoint" }
+        - { type: object, required: [secret], properties: { secret: { type: string, pattern: "^whsec_[A-Za-z0-9+/=]{32}$", description: Shown once } } }
+    WebhookEndpointList:
+      allOf:
+        - { $ref: "#/components/schemas/ListBase" }
+        - { type: object, properties: { data: { type: array, items: { $ref: "#/components/schemas/WebhookEndpoint" } } } }

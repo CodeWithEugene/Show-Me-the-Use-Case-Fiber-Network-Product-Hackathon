@@ -2,6 +2,8 @@
 
 Teams are strongly encouraged, there is a $1,000 Best Team prize, and a team is required for post hackathon support.
 
+> Default until the team is confirmed (PD-01 in `specs/decisions.md`). A solo entry by CodeWithEugene with roles documented and a named outside reviewer. Teams are encouraged and there is a $1,000 Best Team prize, so add members here if the team grows.
+
 ## Team name
 
 {TO FILL. Working suggestion "Team Dakika".}

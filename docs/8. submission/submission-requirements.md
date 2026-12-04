@@ -84,6 +84,11 @@ Check the real quest fields on day 8 (11 December) and update this table and the
 
 ## Final checklist (tick on 17 and 18 December)
 
+- [ ] Evidence snapshot taken at freeze, and every number in the README and answers comes from it (spec 016)
+- [ ] Scoring map against the nine criteria reviewed (spec 016 contracts)
+- [ ] Privacy check, no pilot participant's personal data or payment reference is published
+- [ ] `server/scripts/submission-check.sh` passes
+
 - [ ] All members registered on CKBoost
 - [ ] Hosted app live and tested from a fresh browser profile
 - [ ] Judge demo accounts working

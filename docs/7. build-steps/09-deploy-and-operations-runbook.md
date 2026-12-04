@@ -42,7 +42,10 @@ Never redeploy the Fiber containers casually. Changing a node image or config ca
 ## Submission freeze
 
 * From the moment of submission, the submitted repository and deployment are frozen. The organiser said in July that edits during judging "may result in a points reduction or ineligibility".
-* Tag `v1.0.0-hackathon`.
-* Continue work in a fork or a separate branch and a separate deployment (for example `next.` subdomain).
+* Freeze has two steps (DR-050). Feature freeze at 12:00 Nairobi on 17 December, full freeze at submission.
+* Tag `v1.0.0-hackathon` before pasting the submission.
+* Continue work in a new repository (`dakika`) with a separate `next` deployment, because GitHub cannot fork a repository into the same account and a branch lock blocks new branches.
 * Keep the VPS, domain and hosting paid through at least February 2027.
 * Only fix outages on the submitted deployment, and record any such fix with a timestamp in case judges ask.
+* Follow the incident response runbook in `specs/014-trust-safety-and-legal` for security or data incidents.
+* Purge testnet personal data on 28 February 2027 as set in the retention schedule (spec 014).

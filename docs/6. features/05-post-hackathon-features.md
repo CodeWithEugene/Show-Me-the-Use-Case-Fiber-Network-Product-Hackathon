@@ -31,7 +31,7 @@ What comes after 18 December, in the order of the roadmap in `docs/3. what-to-bu
 | Group sessions with several payers | Classes and workshops |
 | Dakika for Teams | Agencies and language schools paying many tutors |
 | Remote hourly work mode with time tracking (idea C) | Virtual assistants and support agents |
-| Embeddable "pay by the minute" widget | Other platforms can use Dakika as a payment rail |
+| Embeddable "pay by the minute" widget, beyond the basic embed | The basic embed and the developer API ship in the hackathon (spec 011), this adds richer theming and SDKs |
 
 ## Phase 4. Shift work and Indonesia (2028)
 

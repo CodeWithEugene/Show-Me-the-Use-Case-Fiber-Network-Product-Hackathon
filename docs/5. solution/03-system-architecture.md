@@ -22,7 +22,7 @@
              |                           |                           |
       Student user nodes            Dakika hub node             Tutor user nodes
       (fnn 0.10.1, hosted)          (fnn 0.10.1, public,        (fnn 0.10.1, hosted)
-                                     TCP 8228)
+                                     outbound only)
              |                           |                           |
              +----- channel ----> hub ---+---- channel -----> tutor -+
                                          |
@@ -70,12 +70,12 @@ Roadmap. Move to keys on the user's device using the official Fiber hosted LSP i
 
 | Piece | Where |
 |---|---|
-| Web app | Vercel or Fly.io, public HTTPS URL |
+| Web app | Vercel Pro at `https://dakika.codewitheugene.top` |
 | API, gateway, jobs | One VPS (for example 4 vCPU, 8 GB RAM, Ubuntu) with Docker Compose |
-| Hub node | Same VPS, port 8228 TCP open for peers, RPC 8227 bound to localhost or the Docker network only. WSS on 443 is only needed later if browser Fiber nodes are added |
+| Hub node | Same VPS. Dials out to the public testnet nodes, so no inbound port is needed. RPC 8227 bound to localhost or the Docker network only. Port 8228 opens only if we later want other nodes to dial in |
 | User nodes (option B) | Same VPS, Docker network only, no public ports |
 | Database | Postgres container with daily backup |
-| TLS | Caddy with Let's Encrypt in front of the API |
+| TLS and ingress | Cloudflare Tunnel publishes the API at `https://api.dakika.codewitheugene.top`. The VPS keeps every inbound port closed except SSH |
 | Monitoring | Uptime check on the public health endpoint, logs to file with rotation |
 
 The web app and API must stay online through January 2027 for judging.

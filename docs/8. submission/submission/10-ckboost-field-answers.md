@@ -54,7 +54,7 @@ Tutor signs up with email, sets a rate, and gets a hosted Fiber node with an inb
 
 **Setup environment (local environment and stack)**
 
-Node 20, pnpm, Docker. fnn 0.10.1 Docker images for all Fiber nodes. fiber-forge for a local CKB plus Fiber network in development. Next.js web app, Node and TypeScript API with WebSockets, Postgres. Hosted on {TO FILL} and a VPS with Docker Compose. Full steps in the README.
+Node 26.14.0, pnpm 12, Docker. fnn 0.10.1 Docker images for all Fiber nodes. fiber-forge for a local CKB plus Fiber network in development. Next.js web app, Node and TypeScript API with WebSockets, Postgres. Hosted on Vercel Pro at dakika.codewitheugene.top and a VPS with Docker Compose behind a Cloudflare Tunnel at api.dakika.codewitheugene.top. Full steps in the README.
 
 ---
 

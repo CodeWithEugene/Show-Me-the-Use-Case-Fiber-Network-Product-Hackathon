@@ -14,7 +14,7 @@ The hosted app stays live through at least February 2027.
 
 ## Try it in two minutes (judge guide)
 
-1. Open the hosted app in two browser windows (or a laptop and a phone).
+1. Open the hosted app in one normal and one private browser window (or on two devices), because two normal windows share the same sign in.
 2. Window one. Sign in as the demo tutor with {TO FILL demo tutor email}. The sign in code for demo accounts is shown on the demo status page. The tutor is already "Ready to get paid".
 3. Window two. Sign in as the demo student with {TO FILL demo student email}. The student already has demo money.
 4. In window two, open the tutor's room link {TO FILL}, keep the default cap and tap Start session. Demo speed is on, so one "minute" is 15 seconds.
@@ -27,7 +27,8 @@ Or create your own tutor and student accounts with any email.
 
 ## Code access
 
-* The repository is public under the MIT licence. {If private at any point, judges are invited as read only collaborators. List the GitHub handles here.}
+* The repository is MIT licensed and currently private (PD-02 in `specs/decisions.md`). Judges are invited as read only collaborators, listed here, and access is tested from an outside account before submission. {TO FILL judge GitHub handles}
+* Screenshots and the deck are also served from the hosted app under `/submission/`, so they open without repository access.
 * Run locally in about 30 minutes using the README (fiber-forge local network plus Docker).
 
 ## Network details

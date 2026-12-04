@@ -66,12 +66,12 @@ We deliberately use one invoice per minute rather than keysend, because a receiv
 | Web | Next.js, TypeScript |
 | API | Node, TypeScript, WebSocket for presence and live updates |
 | Data | Postgres |
-| Hosting | {TO FILL} for the web app, a VPS with Docker Compose for API and nodes |
+| Hosting | Vercel Pro for the web app at dakika.codewitheugene.top, a VPS with Docker Compose for API and nodes behind a Cloudflare Tunnel at api.dakika.codewitheugene.top |
 | Onboarding library | {TO FILL after spike D1. CKB KeyWay hosted nodes, or our own hosted fnn nodes} |
 
 ## Setup environment
 
-Run locally with Node 20, pnpm, Docker and fiber-forge. Full steps are in the README and `docs/7. build-steps/01-environment-setup.md`.
+Run locally with Node 26.14.0, pnpm 12, Docker and fiber-forge. Full steps are in the README and `docs/7. build-steps/01-environment-setup.md`.
 
 ## Testing
 

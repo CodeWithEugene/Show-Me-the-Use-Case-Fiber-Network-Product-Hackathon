@@ -84,6 +84,7 @@ Tick the boxes as work lands. Feature ids refer to `docs/6. features/01-feature-
 - [ ] W. Embedded call (F22) or confirm "use your own call" mode
 - [ ] F. Health endpoint and operator page with metrics (F18), demo mode (F19)
 - [ ] P. Pilot onboarding pack for tutors (one page guide, demo money, schedule)
+- [ ] F. Developer platform slice 1, test API keys and read endpoints (spec 011, DR-058)
 - Done when. A non technical teammate onboards as a tutor in under 2 minutes on a phone
 
 ### Day 10, Sun 13 Dec. Pilot day 1
@@ -98,6 +99,7 @@ Tick the boxes as work lands. Feature ids refer to `docs/6. features/01-feature-
 - [ ] All. Fix the top issues from pilot notes
 - [ ] F. Tests for session engine, guards and deposits (`05-testing-plan.md`), integration test on fiber-forge
 - [ ] P. Pilot interviews with tutors and students, metrics captured
+- [ ] F. Developer platform slice 2, session links and the `session.minute_paid` webhook (spec 011)
 - Done when. Pilot issues fixed, tests green
 
 ### Day 12, Tue 15 Dec. Documentation
@@ -105,6 +107,8 @@ Tick the boxes as work lands. Feature ids refer to `docs/6. features/01-feature-
 - [ ] F and W. README with evidence block, architecture diagram, run locally and deploy runbook, what is mocked
 - [ ] P. Market, PMF and go to market write up with pilot results (`docs/8. submission`)
 - [ ] D. Screenshots under 80 KB, diagrams
+- [ ] W. Developer platform slice 3, the embed and the developer portal quickstart and reference (spec 011)
+- [ ] P. Run `server/scripts/submission-check.sh` daily from today until submission (spec 016)
 - Done when. A teammate who did not build it can run it locally from the README
 
 ### Day 13, Wed 16 Dec. Video and submission drafts
@@ -112,11 +116,13 @@ Tick the boxes as work lands. Feature ids refer to `docs/6. features/01-feature-
 - [ ] D and P. Final video under 5 minutes (`07-demo-video-runbook.md`)
 - [ ] P. All CKBoost answers drafted offline in `docs/8. submission/submission`
 - [ ] F. Judge demo accounts and the "try it in 2 minutes" guide (F27)
+- [ ] F. Developer platform polish, webhook delivery log and changelog (spec 011)
 - Done when. Video uploaded (unlisted), every submission field drafted
 
 ### Day 14, Thu 17 Dec. Freeze and rehearse
 
-- [ ] All. Feature freeze at noon
+- [ ] All. Feature freeze at 12:00 Nairobi (DR-050)
+- [ ] All. Run `/speckit-converge` for every feature and close the gaps that matter for the demo
 - [ ] All. Full rehearsal on the hosted site using the judge guide, fix only bugs
 - [ ] F. Give judges repository access, test from an outside account
 - [ ] F. Backups, uptime monitor, VPS paid through February
@@ -124,9 +130,10 @@ Tick the boxes as work lands. Feature ids refer to `docs/6. features/01-feature-
 
 ### Day 15, Fri 18 Dec. Submit
 
-- [ ] P. Submit on CKBoost by 18:00 Nairobi time (15:00 UTC), well before 23:59 UTC
+- [ ] F. 13:00 Nairobi. Take the evidence snapshot and tag the release `v1.0.0-hackathon` before pasting anything (spec 016)
+- [ ] P. From 14:00 Nairobi, paste the answers and submit on CKBoost by 18:00 Nairobi (15:00 UTC), well before 23:59 UTC. If CKBoost still fails at 21:00 UTC, email every link and answer to neon@nervos.community
 - [ ] P. Screenshot the confirmation, post a short note in Build on CKB
-- [ ] F. Tag the release `v1.0.0-hackathon`, create a fork or branch for further work, stop editing the submitted repo
+- [ ] F. Full freeze. Lock the submitted repository and continue in a new repository (`dakika`) with a `next` deployment (DR-050)
 - Done when. Submission confirmed on CKBoost
 
 ## Cut order if we slip

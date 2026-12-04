@@ -17,7 +17,7 @@ We will say this openly in the submission. On testnet with option B, Dakika hold
 
 | # | Threat | Mitigation |
 |---|---|---|
-| T1 | Fiber RPC exposed to the internet, letting anyone move funds | RPC ports bound to localhost or the Docker network only. Only the gateway calls them. Firewall allows 8228 and 443 for the hub, nothing for user nodes |
+| T1 | Fiber RPC exposed to the internet, letting anyone move funds | RPC ports bound to localhost or the Docker network only. Only the gateway calls them. The API is published through a Cloudflare Tunnel, and the VPS firewall allows only SSH inbound |
 | T2 | A bug or attacker makes the student pay the wrong node or amount | Gateway guards check payee pubkey, amount, currency and cap before every payment |
 | T3 | Double payment of the same minute | Unique `(session_id, seq)`, idempotent retries |
 | T4 | Meter keeps running after a disconnect | Presence timeout of 15 seconds pauses ticks. Server side, not client side |
@@ -30,7 +30,7 @@ We will say this openly in the submission. On testnet with option B, Dakika hold
 | T11 | Hub becomes a single point of failure | Status monitoring, documented restart and backup procedure, second hub in the roadmap |
 | T12 | Force close from network drops during in flight payments (fiber issue 1791) | Nodes run on the VPS with stable networking, never on laptops |
 | T13 | Injection or cross site scripting in names and bios | Validate and escape all user text, Content Security Policy on the web app |
-| T14 | A minor in a session | Roadmap. Parent accounts and safeguarding terms. Out of scope for the testnet demo |
+| T14 | A minor in a session | Adults only pilot, a parent may pay for a child (first name only), safeguarding policy and in session reporting. Specified in `specs/014-trust-safety-and-legal` |
 
 ## Privacy
 

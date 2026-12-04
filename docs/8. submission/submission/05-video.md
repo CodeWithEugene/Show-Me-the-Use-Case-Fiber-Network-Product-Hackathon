@@ -23,4 +23,4 @@ Full production notes are in `docs/7. build-steps/07-demo-video-runbook.md`.
 
 ## Fallback
 
-A fallback recording made on 13 December is kept in the team drive.
+A fallback recording made on 13 December is uploaded as a second unlisted video, so judges can open it if needed.

@@ -25,7 +25,7 @@ One repository with two top level code folders. `client/` holds everything that 
 │   │   ├── db/                schema and migrations
 │   │   └── config.ts          every constant, read from the environment
 │   ├── test/                  unit and integration tests
-│   ├── infra/                 docker-compose.yml (api, postgres, hub, caddy), Caddyfile, Fiber config notes
+│   ├── infra/                 docker-compose.yml (api, postgres, hub, umami, cloudflared), Fiber config notes
 │   ├── scripts/               hub-connect-public.sh, provision-demo.sh, refill-demo-tutors.sh, smoke.sh
 │   ├── .env.example           placeholders only
 │   └── package.json

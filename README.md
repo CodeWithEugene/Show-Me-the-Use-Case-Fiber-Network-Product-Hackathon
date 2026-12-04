@@ -104,16 +104,26 @@ Our production design moves keys to the user's device using the official Fiber h
 |---|---|
 | [client](client/README.md) | The web app tutors and students use. Everything that runs in the browser |
 | [server](server/README.md) | The API, session engine, Fiber gateway, bookings and deposits, receipts, database, and the infrastructure for Dakika's Fiber hub and users' nodes |
-| [docs](docs) | Research, problem, solution, features, build plan and submission drafts |
+| [specs](specs/README.md) | The full product specification, written with GitHub Spec Kit. 16 features, each with spec, plan, research, data model, contracts, quickstart and tasks |
+| [docs](docs/README.md) | Research, problem, solution, features, build plan and submission drafts |
+| [.specify](.specify) | Spec Kit configuration and the project constitution |
+
+## Start here (for builders and agents picking up this repo)
+
+1. Read the constitution, [`.specify/memory/constitution.md`](.specify/memory/constitution.md). Seven principles every change must satisfy.
+2. Read the master product map, [`specs/README.md`](specs/README.md). Actors, the 16 features, data ownership, ids, API surfaces, events, routes, domains and the pinned stack.
+3. Read the binding cross feature decisions, [`specs/decisions.md`](specs/decisions.md), and the constants registry, [`specs/constants.md`](specs/constants.md).
+4. Follow the build order in `specs/README.md` and the day plan in [`docs/7. build-steps/03-day-by-day-plan.md`](docs/7.%20build-steps/03-day-by-day-plan.md). For each feature run `/speckit-implement` against its `tasks.md`, then `/speckit-converge` before the feature freeze.
+5. Check the pending owner decisions at the end of `specs/decisions.md` before anything public facing ships.
 
 ## Getting started
 
-The application code is being built during the hackathon. The planned layout and setup are documented now so anyone can follow along. Start with [client/README.md](client/README.md) and [server/README.md](server/README.md).
+The application code is being built during the hackathon. Setup and layout are specified in [client/README.md](client/README.md) and [server/README.md](server/README.md).
 
 * Environment, Fiber hub and node setup in [docs/7. build-steps/01-environment-setup.md](docs/7.%20build-steps/01-environment-setup.md)
 * Repository layout and conventions in [docs/7. build-steps/02-repository-structure.md](docs/7.%20build-steps/02-repository-structure.md)
 
-Prerequisites will be Node 20 or later, pnpm, Docker, and [fiber-forge](https://github.com/truthixify/fiber-forge) for a local CKB plus Fiber network.
+Prerequisites are Node.js 26.14.0, pnpm 12, Docker, and [fiber-forge](https://github.com/truthixify/fiber-forge) for a local CKB plus Fiber network.
 
 ```bash
 npx @truthixify/fiber-forge up trio
@@ -123,10 +133,11 @@ Run and deploy instructions will be added here as the code lands.
 
 ## Documentation
 
-The `docs` folder is the anchor for everything we build.
+`specs/` is the contract for what we build. `docs/` holds the research and product thinking behind it.
 
 | Folder | What it covers |
 |---|---|
+| [specs/](specs/README.md) | The authoritative product specification (Spec Kit). Where docs and specs differ, specs win |
 | [1. all-hackathon-info](docs/1.%20all-hackathon-info/README.md) | Dates, rules, deliverables, judging, organisers, advisors, Fiber technical brief, links |
 | [2. previous-ckboost-hackathon-winners](docs/2.%20previous-ckboost-hackathon-winners/README.md) | Every Nervos hackathon from 2018 to 2026, winners and why they won |
 | [3. what-to-build-research](docs/3.%20what-to-build-research/README.md) | How we chose Dakika, the competitive landscape, candidates and alternatives |
@@ -135,7 +146,7 @@ The `docs` folder is the anchor for everything we build.
 | [6. features](docs/6.%20features/README.md) | Prioritised features with acceptance criteria, screens and copy, non functional requirements |
 | [7. build-steps](docs/7.%20build-steps/README.md) | Working agreement, setup, day by day plan, spikes, testing, pilot, video, risks, operations |
 | [8. submission](docs/8.%20submission/README.md) | Submission requirements and drafts of every deliverable |
-| [_research](docs/_research) | Raw sources and research notes behind the docs |
+| [_research](docs/_research) | Raw sources and research notes (A to I) behind the docs and specs |
 
 ## Roadmap
 
