@@ -98,9 +98,17 @@ Tutor browser        Student browser
 
 Our production design moves keys to the user's device using the official Fiber hosted LSP. Details in [docs/5. solution/08-real-vs-mocked-and-assumptions.md](docs/5.%20solution/08-real-vs-mocked-and-assumptions.md).
 
+## Repository layout
+
+| Folder | What lives there |
+|---|---|
+| [client](client/README.md) | The web app tutors and students use. Everything that runs in the browser |
+| [server](server/README.md) | The API, session engine, Fiber gateway, bookings and deposits, receipts, database, and the infrastructure for Dakika's Fiber hub and users' nodes |
+| [docs](docs) | Research, problem, solution, features, build plan and submission drafts |
+
 ## Getting started
 
-The application code is being built during the hackathon. The planned layout and setup are documented now so anyone can follow along.
+The application code is being built during the hackathon. The planned layout and setup are documented now so anyone can follow along. Start with [client/README.md](client/README.md) and [server/README.md](server/README.md).
 
 * Environment, Fiber hub and node setup in [docs/7. build-steps/01-environment-setup.md](docs/7.%20build-steps/01-environment-setup.md)
 * Repository layout and conventions in [docs/7. build-steps/02-repository-structure.md](docs/7.%20build-steps/02-repository-structure.md)

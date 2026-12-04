@@ -5,10 +5,10 @@ How to deploy, monitor and keep Dakika running through judging (January 2027).
 ## Deploy
 
 1. Merge to `main`. CI runs tests.
-2. Web app deploys automatically to Vercel or Fly.io.
-3. On the VPS. `cd /srv/dakika && git pull && docker compose up -d --build api`.
+2. The web app in `client/` deploys automatically to Vercel or Fly.io.
+3. On the VPS. `cd /srv/dakika/server/infra && git pull && docker compose up -d --build api`.
 4. Run `pnpm db:migrate` inside the API container if the schema changed.
-5. Run `scripts/smoke.sh` against the hosted stack. Do not announce or record until it passes.
+5. Run `server/scripts/smoke.sh` against the hosted stack. Do not announce or record until it passes.
 
 Never redeploy the Fiber containers casually. Changing a node image or config can affect channels. Stop, back up the data directory, change, start, verify.
 

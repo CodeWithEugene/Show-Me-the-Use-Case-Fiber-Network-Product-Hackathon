@@ -9,7 +9,7 @@ What we test, how, and when. Judges are core engineers and the July winners were
 | Unit | Vitest | Session state machine transitions, tick scheduler, cap arithmetic, guards, money conversions, deposit resolution rules |
 | Integration (local Fiber) | fiber-forge network (CKB dev chain plus three fnn nodes) | Real invoices and payments through a hub, hold invoice settle and cancel, idempotent retries |
 | Failure scenarios | Fiber Test Lab scenarios where applicable, plus manual node stops | Route failure mid session, tutor node offline, student balance exhausted |
-| End to end (hosted testnet) | `scripts/smoke.sh` plus a Playwright script for two browsers | Sign up, top up, session with 3 ticks, receipt, deposit no-show |
+| End to end (hosted testnet) | `server/scripts/smoke.sh` plus a Playwright script for two browsers in `client/tests` | Sign up, top up, session with 3 ticks, receipt, deposit no-show |
 | Manual | Checklist below | Copy, mobile layout, accessibility |
 
 ## Must have tests (by day 11)
