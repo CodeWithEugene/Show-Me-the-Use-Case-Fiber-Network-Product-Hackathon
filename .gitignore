@@ -1,2 +1,18 @@
 .claude/*
 !.claude/skills/
+
+# dependencies and builds
+node_modules/
+client/.next/
+client/next-env.d.ts
+*.tsbuildinfo
+server/openapi.tmp.json
+playwright-report/
+test-results/
+
+# environment and secrets
+.env
+.env.local
+.env.*.local
+/srv/
+server/tmp/

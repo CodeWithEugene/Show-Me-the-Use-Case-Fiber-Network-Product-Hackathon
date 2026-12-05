@@ -1,0 +1,12 @@
+{
+  "name": "dakika",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=26.12.0" },
+  "scripts": {
+    "dev:all": "pnpm --filter server db:up && pnpm -r --parallel dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  }
+}

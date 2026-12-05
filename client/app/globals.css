@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+
+:root { --target-min: 2.75rem; }
+html { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+body { min-block-size: 100dvh; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.money { font-variant-numeric: tabular-nums lining-nums; }
+
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-behavior: contain; }
+
+@keyframes dot-pulse { 50% { transform: scale(1.6); } }
+.pulse-once { animation: dot-pulse 600ms var(--ease-out) 1; }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-once { animation: none; color: var(--color-paid); }
+}
+@media (forced-colors: active) {
+  .card, .badge { border: 1px solid CanvasText; }
+  :focus-visible { outline-color: Highlight; }
+}

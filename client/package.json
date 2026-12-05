@@ -1,0 +1,28 @@
+{
+  "name": "@dakika/client",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit && node scripts/check-words.ts",
+    "test": "node --test lib/*.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "*",
+    "@types/react": "*",
+    "@types/react-dom": "*",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

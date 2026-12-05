@@ -1,0 +1,17 @@
+# Local Postgres only (001 T020). Port 5433 so it never clashes with another local Postgres.
+name: dakika-dev
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: dakika
+      POSTGRES_PASSWORD: dakika
+      POSTGRES_DB: dakika
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["dakika-pg:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dakika"]
+      interval: 2s
+      retries: 30
+volumes:
+  dakika-pg: {}

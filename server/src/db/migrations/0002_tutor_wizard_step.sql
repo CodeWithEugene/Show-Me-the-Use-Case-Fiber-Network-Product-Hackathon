@@ -1,0 +1,1 @@
+ALTER TABLE "tutor_profiles" ADD COLUMN "wizard_step" smallint DEFAULT 1 NOT NULL;

@@ -1,0 +1,10 @@
+// Aggregator for drizzle-kit. Each module owns its own schema file.
+export * from '../events/schema.ts'
+export * from '../auth/schema.ts'
+export * from '../tutors/schema.ts'
+export * from '../wallet/schema.ts'
+export * from '../sessions/schema.ts'
+export * from '../bookings/schema.ts'
+export * from '../receipts/schema.ts'
+export * from '../ops/schema.ts'
+export * from '../notifications/schema.ts'

@@ -1,0 +1,54 @@
+/* Design tokens (002 contracts/design-tokens.md). The only place raw colours live. */
+:root {
+  color-scheme: light dark;
+  --color-ink: #1C1917; --color-muted: #57534E;
+  --color-jacaranda: #5B3FA8; --color-jacaranda-deep: #3F2A80; --color-jacaranda-tint: #EEE8FA;
+  --color-paid-l: #0F7A4A; --color-paid-tint-l: #E3F4EA; --color-ochre: #9C520A;
+  --color-paused-l: #8A5300; --color-paused-tint-l: #FDF0DC;
+  --color-error-l: #B42318; --color-error-tint-l: #FDE8E6;
+  --color-paper: #FBF7F0; --color-paper-sunken: #F3EEE5; --color-white: #FFFFFF;
+  --color-line-l: #E7E1D6; --color-border: #8C857B;
+  --color-night: #16131F; --color-night-raised: #211C2E; --color-night-sunken: #110F18;
+  --color-night-muted: #B5AEC2; --color-night-border: #7A7290; --color-night-line: #2E2840;
+  --color-paid-night: #4ADE9A; --color-paid-night-tint: #12352A;
+  --color-jacaranda-night: #B9A6F2; --color-jacaranda-night-strong: #CFC2F7; --color-jacaranda-night-tint: #2A2245;
+  --color-ochre-night: #F2A65A; --color-paused-night: #F0B860; --color-paused-night-tint: #3A2A12;
+  --color-error-night: #FF8A80; --color-error-night-tint: #3D1A1A;
+}
+
+@theme {
+  --color-*: initial;
+  --color-bg: light-dark(var(--color-paper), var(--color-night));
+  --color-surface: light-dark(var(--color-white), var(--color-night-raised));
+  --color-surface-sunken: light-dark(var(--color-paper-sunken), var(--color-night-sunken));
+  --color-fg: light-dark(var(--color-ink), var(--color-paper));
+  --color-fg-muted: light-dark(var(--color-muted), var(--color-night-muted));
+  --color-line: light-dark(var(--color-line-l), var(--color-night-line));
+  --color-border-strong: light-dark(var(--color-border), var(--color-night-border));
+  --color-brand: light-dark(var(--color-jacaranda), var(--color-jacaranda-night));
+  --color-brand-strong: light-dark(var(--color-jacaranda-deep), var(--color-jacaranda-night-strong));
+  --color-brand-tint: light-dark(var(--color-jacaranda-tint), var(--color-jacaranda-night-tint));
+  --color-on-brand: light-dark(var(--color-white), var(--color-night));
+  --color-paid: light-dark(var(--color-paid-l), var(--color-paid-night));
+  --color-paid-tint: light-dark(var(--color-paid-tint-l), var(--color-paid-night-tint));
+  --color-on-paid: light-dark(var(--color-white), var(--color-night));
+  --color-paused: light-dark(var(--color-paused-l), var(--color-paused-night));
+  --color-paused-tint: light-dark(var(--color-paused-tint-l), var(--color-paused-night-tint));
+  --color-error: light-dark(var(--color-error-l), var(--color-error-night));
+  --color-error-tint: light-dark(var(--color-error-tint-l), var(--color-error-night-tint));
+  --color-on-error: light-dark(var(--color-white), var(--color-night));
+  --color-highlight: light-dark(var(--color-ochre), var(--color-ochre-night));
+  --color-focus: light-dark(var(--color-jacaranda), var(--color-jacaranda-night));
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+  --shadow-1: 0 1px 2px rgb(28 25 23 / 0.06), 0 1px 1px rgb(28 25 23 / 0.04);
+  --shadow-2: 0 4px 12px rgb(28 25 23 / 0.08);
+  --shadow-3: 0 16px 40px rgb(28 25 23 / 0.16);
+  --container-prose: 68ch; --container-content: 72rem; --container-wide: 80rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

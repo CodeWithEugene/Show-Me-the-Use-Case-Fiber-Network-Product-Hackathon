@@ -1,0 +1,10 @@
+packages:
+  - client
+  - server
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@tailwindcss/oxide': true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - pg-boss
