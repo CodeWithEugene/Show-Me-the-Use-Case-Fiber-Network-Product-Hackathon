@@ -76,8 +76,10 @@ export function CallPanel({ role, otherName, send, inbox, live }: {
       if (m.kind === 'ready') {
         otherReady.current = true
         if (!joined) return
-        if (role === 'student') void offer()
-        else signal('ready') // so a student who joined first learns the tutor is here
+        // The tutor always answers "ready" with "ready", so the student offers exactly once per join, and never
+        // on top of a connection that is already working (two crossing offers would wreck both).
+        if (role === 'tutor') signal('ready')
+        else if (!pc.current || ['failed', 'closed', 'disconnected'].includes(pc.current.connectionState)) void offer()
         return
       }
       if (m.kind === 'offer' && role === 'tutor' && joined && m.sdp) {
@@ -108,7 +110,6 @@ export function CallPanel({ role, otherName, send, inbox, live }: {
     }
     setMic(true); setCam(true); setPhase('waiting')
     signal('ready')
-    if (role === 'student' && otherReady.current) void offer()
   }
 
   const leave = useCallback(() => {
@@ -117,6 +118,7 @@ export function CallPanel({ role, otherName, send, inbox, live }: {
     screen.current?.stop(); screen.current = null; setSharing(false)
     for (const t of local.current?.getTracks() ?? []) t.stop()
     local.current = null
+    otherReady.current = false
     setPhase('idle')
   }, [signal, closePeer])
 
