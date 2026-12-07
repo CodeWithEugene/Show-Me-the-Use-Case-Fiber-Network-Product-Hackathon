@@ -8,6 +8,8 @@ import { RequireUser } from '@/components/shell'
 import { Dialog } from '@/components/dialog'
 import { Badge, Banner, Button, Card, ErrorText, LinkButton, Loading, Money, Page } from '@/components/ui'
 import { DEPOSIT_STATE, STATUS, type Booking } from '@/components/booking'
+import { CodeBlock } from '@/components/code-block'
+import { OWN_NODE } from '@/content/demo/own-node'
 
 export default function BookingPage() {
   const { id } = useParams<{ id: string }>()
@@ -38,6 +40,14 @@ function Detail({ id }: { id: string }) {
         <p className="text-fg-muted">The deposit pays for the first 10 minutes when you both stay that long. If the lesson ends sooner, it is returned and only completed minutes are paid.</p>
         {b.deposit.payment_reference && <p className="text-sm">Payment reference <code className="break-all font-mono">{b.deposit.payment_reference}</code></p>}
       </Card>
+      {b.deposit.own_node_invoice && (
+        <Card className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{OWN_NODE.title}</h2>
+          <p>{OWN_NODE.body(b.deposit.pay_by ? fmtTime(b.deposit.pay_by) : null)}</p>
+          <CodeBlock lang="bash" file={OWN_NODE.scriptName} code={OWN_NODE.command(b.deposit.hub_address, b.deposit.own_node_invoice)} />
+          <p className="text-sm text-fg-muted"><a className="text-brand underline" href={OWN_NODE.scriptUrl}>{OWN_NODE.scriptName}</a>. {OWN_NODE.scriptHint}</p>
+        </Card>
+      )}
       {b.status === 'confirmed' && !b.session_id && (
         <div className="flex flex-wrap gap-3">
           <LinkButton href={new URL(b.room_url).pathname}>{b.role === 'student' ? 'Go to the room' : 'Open my room'}</LinkButton>

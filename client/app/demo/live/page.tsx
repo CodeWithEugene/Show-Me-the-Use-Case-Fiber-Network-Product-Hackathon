@@ -25,7 +25,7 @@ export default function DemoLive() {
   return (
     <main className="mx-auto w-full max-w-[var(--container-wide)] px-[var(--gutter)] py-6">
       <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight font-bold">A lesson that <span className="text-gradient">pays as it happens</span></h1>
+        <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight font-bold">A lesson that <span className="text-gradient">cannot go unpaid</span></h1>
         <ol className="mt-4 flex flex-col gap-1 text-fg-muted">{STEPS.map((s, i) => <li key={s}><span className="font-semibold text-brand">{i + 1}.</span> {s}</li>)}</ol>
       </div>
       {error && <div className="mt-4"><Banner tone="error">{error.message}</Banner></div>}

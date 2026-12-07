@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 
 const fake = vi.hoisted(() => ({
   createInvoice: vi.fn(), payInvoice: vi.fn(), invoiceStatus: vi.fn(), paymentStatus: vi.fn(), findPayment: vi.fn(),
-  cancelInvoice: vi.fn(), resyncWithHub: vi.fn(), dryRun: vi.fn(),
+  cancelInvoice: vi.fn(), resyncWithHub: vi.fn(), dryRun: vi.fn(), cancelHold: vi.fn(), settleHold: vi.fn(),
 }))
 vi.mock('../../src/fiber/index.ts', async (original) => ({
   ...(await original<typeof import('../../src/fiber/index.ts')>()),
@@ -122,5 +122,45 @@ describe('deposit release', () => {
     await db().insert(bookings).values({ id: bookingId, tutorId: s.tutor, studentId: s.student, startAt: at, endAt: at, durationMinutes: 30, ratePerMinute: 100n, lateCancelPolicy: 'refund', lateCancelAt: at, graceMinutes: 10, resolutionAt: at, status: 'completed', sessionId: s.id, isDemo: false, tutorTimeZone: 'UTC', studentTimeZone: 'UTC' })
     await db().insert(deposits).values({ id: newId('dep'), bookingId, amount: 1000n, paymentHash: hash(++n), preimageEnc: Buffer.alloc(1), invoiceAddress: 'hold', payeePubkey: s.tutor, status: 'settling', outcome: 'minute_10' })
     expect(await releaseDepositForSession(bookingId, s.id, 'ended_early')).toEqual({ state: 'settling' })
+  })
+})
+
+describe('deposit paid from the student own node', () => {
+  async function ownNodeBooking(status: 'pending' | 'releasing', deadline = new Date(Date.now() + 60_000)) {
+    const s = await running(), bookingId = newId('bkg'), id = newId('dep'), at = new Date(Date.now() + 3_600_000), h = hash(++n)
+    await db().insert(bookings).values({ id: bookingId, tutorId: s.tutor, studentId: s.student, startAt: at, endAt: at, durationMinutes: 30, ratePerMinute: 100n, lateCancelPolicy: 'refund', lateCancelAt: at, graceMinutes: 10, resolutionAt: at, status: status === 'pending' ? 'requested' : 'cancelled', cancelledBy: status === 'pending' ? null : 'student', isDemo: false, tutorTimeZone: 'UTC', studentTimeZone: 'UTC' })
+    await db().insert(deposits).values({ id, bookingId, amount: 1000n, expectedFee: 25n, paymentHash: h, preimageEnc: Buffer.alloc(1), invoiceAddress: 'hold', payeePubkey: s.tutor, payer: 'own_node', status, outcome: status === 'releasing' ? 'cancelled_in_time' : null, confirmDeadlineAt: deadline })
+    return { id, bookingId }
+  }
+
+  it('confirms the booking from the tutor invoice alone and never asks the student node', async () => {
+    const { checkHold } = await import('../../src/bookings/deposits.ts')
+    const d = await ownNodeBooking('pending')
+    fake.invoiceStatus.mockResolvedValue('Received')
+    expect(await checkHold(d.id)).toBe('held')
+    expect(fake.paymentStatus).not.toHaveBeenCalled()
+    const [row] = await db().select().from(deposits).where(eq(deposits.id, d.id))
+    expect(row!.status).toBe('held')
+    expect(row!.safetyReleaseAt!.getTime()).toBeLessThan(row!.holdExpiresAt!.getTime())
+  })
+
+  it('fails the booking and cancels the invoice when nobody pays in time', async () => {
+    const { checkHold } = await import('../../src/bookings/deposits.ts')
+    const d = await ownNodeBooking('pending', new Date(Date.now() - 1000))
+    fake.invoiceStatus.mockResolvedValue('Open')
+    expect(await checkHold(d.id)).toBe('failed')
+    expect(fake.cancelInvoice).toHaveBeenCalled()
+    expect((await db().select().from(bookings).where(eq(bookings.id, d.bookingId)))[0]!.status).toBe('failed')
+  })
+
+  it('finishes a release once the tutor invoice is cancelled', async () => {
+    const { complete } = await import('../../src/bookings/deposits.ts')
+    const d = await ownNodeBooking('releasing')
+    fake.cancelHold.mockResolvedValue(undefined)
+    fake.invoiceStatus.mockResolvedValueOnce('Received').mockResolvedValue('Cancelled')
+    const done = await complete(d.id, 0)
+    expect(done.status).toBe('released')
+    expect(fake.cancelHold).toHaveBeenCalledTimes(1)
+    expect(fake.paymentStatus).not.toHaveBeenCalled()
   })
 })

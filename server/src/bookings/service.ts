@@ -2,6 +2,7 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm'
 import { db, type Tx } from '../db/client.ts'
 import { bookings, deposits } from './schema.ts'
+import { paymentAccounts } from '../wallet/schema.ts'
 import { users } from '../auth/schema.ts'
 import { config } from '../config.ts'
 import { AppError } from '../shared/errors.ts'
@@ -70,7 +71,8 @@ export async function bookingPage(slug: string, duration: number, viewer: User |
 
 const openCount = async (studentId: string) => Number((await db().execute<{ n: string }>(sql`select count(*)::text n from bookings where student_id = ${studentId} and status in ('requested','confirmed')`)).rows[0]!.n)
 
-export async function createBooking(student: User, input: { tutor_slug: string; start_at: string; duration_minutes: number; expected_deposit: bigint }) {
+export async function createBooking(student: User, input: { tutor_slug: string; start_at: string; duration_minutes: number; expected_deposit: bigint; pay_from?: 'dakika' | 'own_node' }) {
+  const ownNode = input.pay_from === 'own_node'
   if (student.role !== 'student') throw new AppError('permission', 'not_a_student')
   const t = await getTutorBySlug(input.tutor_slug)
   if (t.tutorUserId === student.id) throw new AppError('permission', 'own_profile')
@@ -87,15 +89,17 @@ export async function createBooking(student: User, input: { tutor_slug: string; 
   const [existing] = await db().select().from(bookings).where(and(eq(bookings.studentId, student.id), eq(bookings.tutorId, t.tutorUserId), eq(bookings.startAt, start), inArray(bookings.status, ['requested', 'confirmed'])))
   if (existing) return { created: false, view: await bookingView(existing.id, student.id) }
   if (await openCount(student.id) >= c().OPEN_BOOKINGS_MAX_PER_STUDENT) throw new AppError('conflict', 'too_many_open_bookings')
-  const payer = await getPayerStatus(student.id)
-  if (payer.reason === 'unreachable') throw new AppError('fiber_unavailable', 'student_unreachable')
-  if (payer.available < amount + hubFee(amount)) throw new AppError('payment_failed', 'insufficient_balance', undefined, { details: { needed: money(amount + hubFee(amount)) } })
+  if (!ownNode) {
+    const payer = await getPayerStatus(student.id)
+    if (payer.reason === 'unreachable') throw new AppError('fiber_unavailable', 'student_unreachable')
+    if (payer.available < amount + hubFee(amount)) throw new AppError('payment_failed', 'insufficient_balance', undefined, { details: { needed: money(amount + hubFee(amount)) } })
+  }
 
   const bookingId = newId('bkg'), depositId = newId('dep')
   let hold
   try { hold = await createHold(depositId, bookingId, t.tutorUserId, amount) } catch { throw new AppError('fiber_unavailable', 'tutor_unreachable') }
-  let expectedFee: bigint
-  try { expectedFee = (await gateway.dryRun((await accountRow(student.id))!.id, hold.inv.invoiceAddress, 'deposit')).fee } catch (e) {
+  let expectedFee = hubFee(amount)
+  if (!ownNode) try { expectedFee = (await gateway.dryRun((await accountRow(student.id))!.id, hold.inv.invoiceAddress, 'deposit')).fee } catch (e) {
     await gateway.cancelInvoice((await accountRow(t.tutorUserId))!.id, hold.inv.paymentHash).catch(() => undefined)
     if (e instanceof GatewayError && e.code === 'insufficient_balance') throw new AppError('payment_failed', 'insufficient_balance')
     throw new AppError('fiber_unavailable', 'student_unreachable')
@@ -110,7 +114,10 @@ export async function createBooking(student: User, input: { tutor_slug: string; 
         lateCancelAt: new Date(start.getTime() - c().LATE_CANCEL_WINDOW_HOURS * 3_600_000), graceMinutes: grace, resolutionAt: new Date(start.getTime() + grace * 60_000),
         isDemo: policy.demo, tutorTimeZone: t.timeZone, studentTimeZone: student.timeZone,
       })
-      await tx.insert(deposits).values({ id: depositId, bookingId, amount, paymentHash: hold.inv.paymentHash, preimageEnc: hold.preimageEnc, invoiceAddress: hold.inv.invoiceAddress, payeePubkey: hold.payee, expectedFee })
+      await tx.insert(deposits).values({
+        id: depositId, bookingId, amount, paymentHash: hold.inv.paymentHash, preimageEnc: hold.preimageEnc, invoiceAddress: hold.inv.invoiceAddress, payeePubkey: hold.payee, expectedFee,
+        payer: ownNode ? 'own_node' : 'account', confirmDeadlineAt: ownNode ? new Date(Date.now() + c().OWN_NODE_DEPOSIT_WINDOW_MINUTES * 60_000) : null,
+      })
       await audit(tx, { actorType: 'user', actorId: student.id, action: 'booking.requested', subjectId: bookingId, detail: { start_at: start, duration: input.duration_minutes } })
     })
   } catch (e) {
@@ -119,8 +126,8 @@ export async function createBooking(student: User, input: { tutor_slug: string; 
     if (code === '23P01' || code === '23505') throw new AppError('conflict', 'slot_taken')
     throw e
   }
-  await payHold(depositId)
-  await enqueue('bookings.confirm_hold', { depositId }, { startAfterSeconds: 1 })
+  if (!ownNode) await payHold(depositId)
+  await enqueue('bookings.confirm_hold', { depositId, slow: ownNode }, { startAfterSeconds: 1 })
   return { created: true, view: await bookingView(bookingId, student.id) }
 }
 
@@ -151,6 +158,8 @@ export async function cancelBooking(user: User, bookingId: string, expected: 're
   return bookingView(b.id, user.id)
 }
 
+const hubAccountRow = async () => (await db().select({ p2pAddress: paymentAccounts.p2pAddress }).from(paymentAccounts).where(eq(paymentAccounts.role, 'hub')))[0]
+
 const depositState = (d: Deposit) => ({ pending: 'holding', held: 'held', settling: 'updating', releasing: 'updating', settled: d.outcome === 'minute_10' ? 'used_for_lesson' : 'paid_to_tutor', released: 'returned', failed: 'not_held' } as const)[d.status]
 
 export async function bookingView(bookingId: string, viewerId: string | null) {
@@ -170,7 +179,11 @@ export async function bookingView(bookingId: string, viewerId: string | null) {
     cancelled_by: b.cancelledBy, session_id: b.sessionId, room_url: `${c().APP_URL}/r/${tp?.slug ?? ''}`, is_demo: b.isDemo,
     deposit: {
       id: d!.id, amount: money(d!.amount), expected_fee: money(d!.expectedFee), fee: money(d!.fee), state: depositState(d!), outcome: d!.outcome,
-      payment_reference: d!.paymentHash, held_at: d!.heldAt, completed_at: d!.completedAt,
+      payment_reference: d!.paymentHash, held_at: d!.heldAt, completed_at: d!.completedAt, pay_from: d!.payer === 'own_node' ? 'own_node' : 'dakika',
+      // Only the student who has to pay it from their own node sees the invoice, and only until it is held.
+      own_node_invoice: d!.payer === 'own_node' && d!.status === 'pending' && role === 'student' ? d!.invoiceAddress : null,
+      hub_address: d!.payer === 'own_node' && d!.status === 'pending' && role === 'student' ? c().FIBER_HUB_PUBLIC_ADDRESS ?? (await hubAccountRow())?.p2pAddress ?? null : null,
+      pay_by: d!.payer === 'own_node' && d!.status === 'pending' ? d!.confirmDeadlineAt : null,
     },
     actions: { can_cancel: !!cancel, cancel_outcome_now: cancel?.shown ?? null, calendar_url: `/app/bookings/${b.id}/calendar.ics` },
   }

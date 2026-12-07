@@ -4,7 +4,10 @@ export interface Booking {
   start_at: string; end_at: string; duration_minutes: number; rate_per_minute: Amt; estimate: { total: Amt }
   late_cancel_policy: string; late_cancel_at: string; status: 'requested' | 'confirmed' | 'cancelled' | 'completed' | 'failed' | string
   outcome: string | null; session_id: string | null; room_url: string
-  deposit: { amount: Amt; fee: Amt; state: string; payment_reference: string | null; held_at: string | null }
+  deposit: {
+    amount: Amt; fee: Amt; state: string; payment_reference: string | null; held_at: string | null
+    pay_from: 'dakika' | 'own_node'; own_node_invoice: string | null; hub_address: string | null; pay_by: string | null
+  }
   actions: { can_cancel: boolean; cancel_outcome_now: 'returned' | 'paid_to_tutor' | null; calendar_url: string }
 }
 export const DEPOSIT_STATE: Record<string, string> = {

@@ -21,7 +21,7 @@ export async function bookingRoutes(app: FastifyInstance): Promise<void> {
 
   r.post('/app/bookings', {
     config: { rateLimit: { max: 10, timeWindow: '10 minutes' } },
-    schema: { body: z.object({ tutor_slug: z.string().max(60), start_at: z.string().max(40), duration_minutes: z.number().int(), expected_deposit: shannonsSchema }).strict() },
+    schema: { body: z.object({ tutor_slug: z.string().max(60), start_at: z.string().max(40), duration_minutes: z.number().int(), expected_deposit: shannonsSchema, pay_from: z.enum(['dakika', 'own_node']).optional() }).strict() },
   }, async (req, reply) => {
     const res = await b.createBooking(await requireUser(req), req.body)
     return reply.status(res.created ? 202 : 200).send(res.view)

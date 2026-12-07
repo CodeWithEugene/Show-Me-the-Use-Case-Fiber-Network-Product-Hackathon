@@ -50,6 +50,8 @@ export const deposits = pgTable('deposits', {
   preimageEnc: bytea('preimage_enc').notNull(),
   invoiceAddress: text('invoice_address').notNull(),
   payeePubkey: text('payee_pubkey').notNull(),
+  // 'account' when the student's Dakika node pays, 'own_node' when the student pays the hold invoice from a Fiber node Dakika does not run.
+  payer: text('payer', { enum: ['account', 'own_node'] }).notNull().default('account'),
   status: depositStatus('status').notNull().default('pending'),
   outcome: outcome('outcome'),
   expectedFee: big('expected_fee').notNull().default(sql`0`),

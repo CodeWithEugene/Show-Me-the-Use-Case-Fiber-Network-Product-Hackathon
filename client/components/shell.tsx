@@ -73,7 +73,8 @@ export function Header() {
         Testnet demo. Payments are real Fiber Network payments with test money that has no value.{' '}
         <Link href="/demo-status" className="text-brand underline">What is real</Link>
       </p>
-      {me?.is_demo && <p className="bg-brand-tint px-4 py-1.5 text-center text-xs">Shared demo account, {me.display_name}. Some settings are locked.</p>}
+      {/* /demo/live shows two other demo people side by side, so naming the window's own account there only confuses. */}
+      {me?.is_demo && path !== '/demo/live' && <p className="bg-brand-tint px-4 py-1.5 text-center text-xs">Shared demo account, {me.display_name}. Some settings are locked.</p>}
       <header ref={header} className="site-header sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
         <div ref={inner} className="header-inner mx-auto flex max-w-[var(--container-wide)] items-center gap-6 px-[var(--gutter)] py-2">
           <Link href={me?.role === 'tutor' ? '/tutor' : '/'} className="flex min-h-11 items-center" aria-label="Dakika home"><Logo /></Link>

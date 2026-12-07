@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm'
 import { db } from '../db/client.ts'
 import { config } from '../config.ts'
 import { hubAccount, gateway, listChannels } from '../fiber/index.ts'
+import { poolStats } from '../wallet/pool.ts'
 
 let memo: { at: number; code: number; body: Record<string, unknown> } | null = null
 
@@ -46,7 +47,7 @@ async function compute(): Promise<{ code: number; body: Record<string, unknown> 
       fiber: {
         expected_version: c.FIBER_VERSION,
         hub: { version: info?.version ?? null, usable: usableHub, pubkey: hub?.pubkey ?? null, channels_ready: { public_peers: ready.filter((x) => x.is_public).length, users: ready.length } },
-        user_nodes: { total, usable, version_mismatch: Number(q.mismatch), unreachable: total - usable - Number(q.mismatch) },
+        user_nodes: { total, usable, version_mismatch: Number(q.mismatch), unreachable: total - usable - Number(q.mismatch), free: (await poolStats()).pooled },
       },
       payments: { last_paid_at: q.last_paid_at ? new Date(q.last_paid_at) : null, minutes_paid_24h: paid, success_rate_24h: rate, median_latency_ms_24h: q.p50 === null ? null : Math.round(Number(q.p50)) },
       sessions: { active: Number(q.active) }, deposits: { held: Number(q.held), overdue: Number(q.overdue) }, database: 'ok', jobs: { status: jobs, failed_1h: Number(q.failed_jobs) },

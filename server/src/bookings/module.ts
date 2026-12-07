@@ -8,7 +8,7 @@ registerRoutes(bookingRoutes)
 
 registerJob('bookings.confirm_hold', async (d) => {
   const r = await checkHold(String(d.depositId))
-  if (r === 'pending') await enqueue('bookings.confirm_hold', d, { startAfterSeconds: 1 })
+  if (r === 'pending') await enqueue('bookings.confirm_hold', d, { startAfterSeconds: d.slow ? 3 : 1 })
 })
 
 let timer: NodeJS.Timeout | undefined

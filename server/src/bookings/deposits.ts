@@ -65,12 +65,14 @@ export async function checkHold(depositId: string): Promise<'held' | 'pending' |
   const [b] = await db().select().from(bookings).where(eq(bookings.id, d.bookingId))
   const tutor = (await accountRow(b!.tutorId))!, student = (await accountRow(b!.studentId))!
   const inv = await gateway.invoiceStatus(tutor.id, d.paymentHash as Hex32).catch(() => null)
-  const pay = d.paymentSentAt ? await gateway.paymentStatus(student.id, d.paymentHash as Hex32).catch(() => null) : null
+  const pay = d.payer === 'account' && d.paymentSentAt ? await gateway.paymentStatus(student.id, d.paymentHash as Hex32).catch(() => null) : null
   await db().update(deposits).set({ nodeInvoiceStatus: inv, nodePaymentStatus: pay?.status ?? null }).where(eq(deposits.id, d.id))
   if (inv === 'Received') {
     const now = new Date()
     await db().transaction(async (tx) => {
-      const [u] = await tx.update(deposits).set({ status: 'held', heldAt: now, updatedAt: now }).where(and(eq(deposits.id, d.id), eq(deposits.status, 'pending'))).returning()
+      // An own node payment was sent moments before we saw it, so its hold expiry is counted from now, inside the safety margin.
+      const expiry = d.payer === 'own_node' ? { holdExpiresAt: new Date(now.getTime() + config().HOLD_FINAL_EXPIRY_MS), safetyReleaseAt: new Date(now.getTime() + config().HOLD_FINAL_EXPIRY_MS - config().HOLD_SAFETY_RELEASE_MINUTES * 60_000) } : {}
+      const [u] = await tx.update(deposits).set({ status: 'held', heldAt: now, updatedAt: now, ...expiry }).where(and(eq(deposits.id, d.id), eq(deposits.status, 'pending'))).returning()
       if (!u) return
       const [bk] = await tx.update(bookings).set({ status: 'confirmed', confirmedAt: now, updatedAt: now }).where(eq(bookings.id, d.bookingId)).returning()
       await publish(tx, { type: 'booking.created', data: { booking_id: bk!.id, booking: bookingEvent(bk!, d) } })
@@ -145,11 +147,15 @@ async function completeOnce(d: Deposit): Promise<Deposit> {
   } else if (d.status === 'releasing' && inv === 'Received') {
     await gateway.cancelHold(tutor.id, hash)
   }
-  let pay = await gateway.paymentStatus(student.id, hash)
+  // With an own node payer we cannot see the payment side, so the tutor's invoice is the whole truth.
+  const payState = async (i: string) => d.payer === 'own_node'
+    ? { status: i === 'Paid' ? 'Success' as const : i === 'Cancelled' || i === 'Expired' ? 'Failed' as const : 'Inflight' as const, fee: d.expectedFee }
+    : gateway.paymentStatus(student.id, hash)
+  let pay = await payState(inv)
   for (let i = 0; i < 40 && !((inv === 'Paid' && pay.status === 'Success') || ((inv === 'Cancelled' || inv === 'Expired') && pay.status === 'Failed')); i++) {
     await sleep(500)
     inv = await gateway.invoiceStatus(tutor.id, hash)
-    pay = await gateway.paymentStatus(student.id, hash)
+    pay = await payState(inv)
   }
   const paid = inv === 'Paid' && pay.status === 'Success'
   const back = (inv === 'Cancelled' || inv === 'Expired') && pay.status === 'Failed'

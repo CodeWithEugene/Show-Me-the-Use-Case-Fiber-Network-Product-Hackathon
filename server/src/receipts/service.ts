@@ -103,12 +103,15 @@ export async function verify(receiptId: string, viewer: User, ref: string) {
   if (!line) throw new AppError('not_found', 'line_not_found')
   const tutor = await accountRow(r.tutor.id), student = await accountRow(r.student.id)
   const inv = tutor ? await gateway.invoiceStatus(tutor.id, ref as Hex32).catch(() => null) : null
-  const pay = student ? await gateway.paymentStatus(student.id, ref as Hex32).catch(() => null) : null
+  const [own] = await db().select({ id: deposits.id }).from(deposits).where(and(eq(deposits.paymentHash, ref), eq(deposits.payer, 'own_node')))
+  // A deposit paid from the student's own node is not on any node we run, so the tutor's invoice stands for both sides.
+  const pay = own ? { status: inv === 'Paid' ? 'Success' as const : inv === 'Received' ? 'Inflight' as const : 'Failed' as const, fee: null }
+    : student ? await gateway.paymentStatus(student.id, ref as Hex32).catch(() => null) : null
   const tState = inv === null ? 'unknown' : inv === 'Paid' ? 'received' : inv === 'Received' ? 'held' : inv === 'Cancelled' ? 'returned' : 'not_received'
   const sState = pay === null ? 'unknown' : pay.status === 'Success' ? 'sent' : pay.status === 'Inflight' ? 'holding' : 'not_sent'
   const expectPaid = line.status === 'paid'
   const verdict = inv === null || pay === null ? 'unavailable' : (expectPaid ? tState === 'received' && sState === 'sent' : tState !== 'received') ? 'confirmed' : 'not_matching'
-  return { verdict, payment_reference: ref, checked_at: new Date(), tutor_side: { state: tState, amount: line.amount }, student_side: { state: sState, fee: viewer.id === r.student.id && pay ? money(pay.fee) : null }, last_matched_at: r.check.checked_at }
+  return { verdict, payment_reference: ref, checked_at: new Date(), tutor_side: { state: tState, amount: line.amount }, student_side: { state: sState, fee: viewer.id === r.student.id && pay?.fee != null ? money(pay.fee) : null, paid_from_own_node: !!own }, last_matched_at: r.check.checked_at }
 }
 
 export async function earnings(viewer: User, weeks: number) {
@@ -156,15 +159,15 @@ export async function reconcile(): Promise<void> {
   try {
     const paid = await db().select({ id: ticks.id, hash: ticks.paymentHash, sid: ticks.sessionId, tutor: sessions.tutorId, student: sessions.studentId }).from(ticks).innerJoin(sessions, eq(sessions.id, ticks.sessionId))
       .where(and(eq(ticks.status, 'paid'), gte(ticks.paidAt, since)))
-    const deps = await db().select({ id: deposits.id, hash: deposits.paymentHash, bid: deposits.bookingId, status: deposits.status, tutor: bookings.tutorId, student: bookings.studentId }).from(deposits).innerJoin(bookings, eq(bookings.id, deposits.bookingId))
+    const deps = await db().select({ id: deposits.id, hash: deposits.paymentHash, bid: deposits.bookingId, status: deposits.status, payer: deposits.payer, tutor: bookings.tutorId, student: bookings.studentId }).from(deposits).innerJoin(bookings, eq(bookings.id, deposits.bookingId))
       .where(and(inArray(deposits.status, ['settled', 'released']), gte(deposits.completedAt, since)))
-    const lines = [...paid.map((p) => ({ ref: p.id, hash: p.hash!, sessionId: p.sid, bookingId: null as string | null, paid: true, tutor: p.tutor, student: p.student })),
-      ...deps.map((d) => ({ ref: d.id, hash: d.hash, sessionId: null as string | null, bookingId: d.bid, paid: d.status === 'settled', tutor: d.tutor, student: d.student }))]
+    const lines = [...paid.map((p) => ({ ref: p.id, hash: p.hash!, sessionId: p.sid, bookingId: null as string | null, paid: true, tutor: p.tutor, student: p.student, own: false })),
+      ...deps.map((d) => ({ ref: d.id, hash: d.hash, sessionId: null as string | null, bookingId: d.bid, paid: d.status === 'settled', tutor: d.tutor, student: d.student, own: d.payer === 'own_node' })), ]
     for (const l of lines) {
       checked++
       const t = await accountRow(l.tutor), s = await accountRow(l.student)
       const inv = await gateway.invoiceStatus(t!.id, l.hash as Hex32).catch(() => null)
-      const pay = await gateway.paymentStatus(s!.id, l.hash as Hex32).catch(() => null)
+      const pay = l.own ? (inv === null ? null : { status: inv === 'Paid' ? 'Success' : 'Failed' }) : await gateway.paymentStatus(s!.id, l.hash as Hex32).catch(() => null)
       if (inv === null || pay === null) continue
       const ok = l.paid ? inv === 'Paid' && pay.status === 'Success' : inv !== 'Paid' && pay.status !== 'Success'
       if (ok) { matched++; continue }

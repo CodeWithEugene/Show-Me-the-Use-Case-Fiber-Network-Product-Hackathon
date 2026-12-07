@@ -9,7 +9,7 @@ import { walletRoutes } from './routes.ts'
 import { log } from '../platform/logger.ts'
 import { db } from '../db/client.ts'
 import { tutorProfiles } from '../tutors/schema.ts'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 
 registerRoutes(walletRoutes)
 
@@ -25,6 +25,12 @@ registerJob('wallet.claim_node', async (d) => {
   const [published] = await db().select({ id: tutorProfiles.id }).from(tutorProfiles).where(and(eq(tutorProfiles.userId, user.id), eq(tutorProfiles.status, 'published')))
   if (published) await activateTutor(user.id)
 }, { retryLimit: 30 })
+
+// A user who signed up while the pool was empty gets a node once one is registered, however long that takes.
+registerJob('wallet.claim_waiting', async () => {
+  const r = await db().execute<{ id: string }>(sql`select u.id from users u where u.role in ('tutor','student') and not exists (select 1 from payment_accounts p where p.user_id = u.id)`)
+  for (const { id } of r.rows) await enqueue('wallet.claim_node', { userId: id }, { singletonKey: `claim:${id}` })
+}, { cron: '*/5 * * * *' })
 
 subscribe('money', ['account.created'], async (event) => {
   await enqueue('wallet.claim_node', { userId: event.data.user_id as string }, { singletonKey: `claim:${event.data.user_id}` })

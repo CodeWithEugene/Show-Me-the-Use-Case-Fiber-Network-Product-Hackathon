@@ -34,6 +34,8 @@ const schema = z.object({
   FIBER_VERSION: z.string().default('0.10.1'),
   FIBER_CURRENCY: z.enum(['Fibt', 'Fibb', 'Fibd']).default('Fibt'),
   FIBER_HUB_RPC_URL: z.url().default('http://127.0.0.1:8300'),
+  // The hub's P2P address as outside nodes reach it, shown to students who pay a deposit from their own node.
+  FIBER_HUB_PUBLIC_ADDRESS: z.string().optional(),
   FIBER_RPC_TIMEOUT_MS: int(10000, 100),
   NODE_PROVIDER: z.enum(['docker', 'keyway', 'forge']).default('forge'),
   CKB_RPC_URL: z.url().default('http://127.0.0.1:8114'),
@@ -73,7 +75,7 @@ const schema = z.object({
 
   // 008 bookings
   BOOKING_DURATIONS_MINUTES: list([20, 30, 45, 60, 90]), BOOKING_MAX_LEAD_HOURS: int(12), BOOKING_SLOT_MINUTES: int(15),
-  DEPOSIT_CONFIRM_TIMEOUT_SECONDS: int(120), DEPOSIT_MINUTES: int(10, 1), HOLD_FINAL_EXPIRY_MS: int(57600000),
+  DEPOSIT_CONFIRM_TIMEOUT_SECONDS: int(120), OWN_NODE_DEPOSIT_WINDOW_MINUTES: int(30, 5), DEPOSIT_MINUTES: int(10, 1), HOLD_FINAL_EXPIRY_MS: int(57600000),
   HOLD_SAFETY_RELEASE_MINUTES: int(120), LATE_CANCEL_WINDOW_HOURS: int(2), NO_SHOW_GRACE_MINUTES: int(10),
   OPEN_BOOKINGS_MAX_PER_STUDENT: int(3), TLC_EXPIRY_LIMIT_MS: int(172800000),
 
