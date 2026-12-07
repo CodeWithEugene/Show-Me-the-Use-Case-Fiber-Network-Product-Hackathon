@@ -4,6 +4,8 @@ How to deploy, monitor and keep Dakika running through judging (January 2027).
 
 ## Current hosting (7 December)
 
+The step by step guide is [DEPLOYMENT.md](../../DEPLOYMENT.md) at the repository root. The table below is a summary.
+
 Until a VPS exists, the API, Postgres and the five Fiber nodes run on the founder's Mac and the web app runs on Vercel. Details and the reasons are in `10-build-log.md`.
 
 | Part | Start or redeploy |
@@ -12,7 +14,7 @@ Until a VPS exists, the API, Postgres and the five Fiber nodes run on the founde
 | Postgres | `pnpm --dir server db:up` |
 | API | `pnpm --dir server dev` (or `node --env-file=.env src/main.ts` from `server/`) |
 | Tunnel | `cloudflared tunnel --config server/infra/cloudflared/config.yml run 65eb236f-dc3c-4f55-864a-40c6961cb06b` |
-| Web app | `vercel deploy --prod` from `client/`. Production env `API_PROXY_TARGET` and `NEXT_PUBLIC_WS_URL` point at `dakika-api.codewitheugene.top` |
+| Web app | Push to `main` (Root Directory is `client`), or `vercel deploy --prod` from the repository root. Production env `API_PROXY_TARGET` and `NEXT_PUBLIC_WS_URL` point at `dakika-api.codewitheugene.top` |
 | Check | https://dakika.codewitheugene.top/api/livez, then `pnpm --dir server smoke all 2` |
 
 If the site loads but the demo says it cannot reach Dakika, the Mac is asleep or one of the processes above has stopped.

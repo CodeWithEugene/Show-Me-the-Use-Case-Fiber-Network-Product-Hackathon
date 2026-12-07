@@ -125,6 +125,7 @@ Our production design moves keys to the user's device using the official Fiber h
 | [specs](specs/README.md) | The full product specification, written with GitHub Spec Kit. 16 features, each with spec, plan, research, data model, contracts, quickstart and tasks |
 | [docs](docs/README.md) | Research, problem, solution, features, build plan and submission drafts |
 | [.specify](.specify) | Spec Kit configuration and the project constitution |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | How the live app is deployed, restarted and checked, written for AI agents and new contributors |
 
 ## Start here (for builders and agents picking up this repo)
 
