@@ -27,21 +27,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-b
 .bg-banner { background: var(--gradient-banner); color: #fff; }
 .eyebrow { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
-/* The glossy orb: a lit sphere in brand colours. Pure CSS, no image to load. */
-.orb {
-  aspect-ratio: 1; border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 6%, rgb(255 255 255 / 0) 26%),
-    radial-gradient(circle at 76% 80%, rgb(193 124 242 / 0.95), rgb(193 124 242 / 0) 52%),
-    radial-gradient(circle at 18% 78%, rgb(108 140 245 / 0.9), rgb(108 140 245 / 0) 50%),
-    radial-gradient(circle at 50% 45%, #8E6CF7, #3E2A8A 78%);
-  box-shadow: inset -18px -24px 60px rgb(11 9 18 / 0.55), inset 10px 12px 40px rgb(255 255 255 / 0.12);
-}
-.orb-glow { filter: blur(60px); opacity: 0.55; background: var(--gradient-brand); border-radius: 50%; }
+/* Soft brand light behind the 3D art, so it sits in the page rather than on it. */
+.art-glow { background: var(--gradient-brand); border-radius: 50%; filter: blur(70px); opacity: 0.35; }
+@media (prefers-color-scheme: light) { .art-glow { opacity: 0.22; } }
 
-@keyframes sweep { to { rotate: 360deg; } }
-.minute-hand { transform-origin: 50% 50%; animation: sweep 60s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .minute-hand { animation: none; } }
+@keyframes float { 50% { translate: 0 -10px; rotate: -1.5deg; } }
+.float { animation: float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+
 
 /* Site header (modern-web-guidance navbar). Collapsed is the default, script adds .is-wide when the row fits. */
 .header-inner > * { flex-shrink: 0; white-space: nowrap; }

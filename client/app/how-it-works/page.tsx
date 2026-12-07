@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Banner, Faq, Hero, MinuteOrb, PillLink, SectionHead, Steps, wrap } from '@/components/marketing'
+import { Banner, Faq, Hero, MinuteDial, PillLink, SectionHead, Steps, wrap } from '@/components/marketing'
 
 export const metadata: Metadata = { title: 'How it works', description: 'How Dakika pays tutors minute by minute, holds a deposit for bookings and handles no-shows fairly.' }
 
@@ -22,7 +22,7 @@ const FAQ: Array<[string, string]> = [
 export default function HowItWorks() {
   return (
     <main>
-      <Hero eyebrow="How it works" gradient="Paid by the minute," plain="while the lesson happens." lead="Dakika sits beside your usual video call. It holds a deposit when a student books, then pays the tutor for each minute as it ends." visual={<MinuteOrb className="mx-auto w-full max-w-sm" />}>
+      <Hero eyebrow="How it works" gradient="Paid by the minute," plain="while the lesson happens." lead="Dakika sits beside your usual video call. It holds a deposit when a student books, then pays the tutor for each minute as it ends." visual={<MinuteDial className="mx-auto w-full max-w-sm" />}>
         <PillLink href="/demo/live">Try it, both sides</PillLink>
       </Hero>
 

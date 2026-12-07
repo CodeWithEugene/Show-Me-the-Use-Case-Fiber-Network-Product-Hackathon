@@ -1,7 +1,7 @@
 // Building blocks for the marketing pages. Server components, no client code.
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import Image from 'next/image'
 
 export const wrap = 'mx-auto w-full max-w-[var(--container-wide)] px-4'
 
@@ -10,22 +10,12 @@ export function PillLink({ href, children, variant = 'solid' }: { href: string; 
   return <Link href={href} className={`inline-flex min-h-12 items-center justify-center rounded-full px-6 font-medium transition ${cls}`}>{children}</Link>
 }
 
-/** The hero picture: a lit sphere inside a clock face of 60 minute marks, one hand sweeping once a minute. */
-export function MinuteOrb({ className = '' }: { className?: string }) {
+/** The hero picture: a 3D dial with the minute just paid lit up. Rendered in three.js, see docs/design/3d-render.html. */
+export function MinuteDial({ className = '' }: { className?: string }) {
   return (
-    <div className={`relative aspect-square ${className}`} aria-hidden="true">
-      <div className="orb-glow absolute inset-[18%]" />
-      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full text-fg-muted">
-        {Array.from({ length: 60 }, (_, i) => (
-          <line key={i} x1="100" y1={i % 5 === 0 ? 4 : 7} x2="100" y2="13" stroke="currentColor" strokeOpacity={i % 5 === 0 ? 0.7 : 0.3} strokeWidth={i % 5 === 0 ? 1.6 : 0.8} transform={`rotate(${i * 6} 100 100)`} />
-        ))}
-        {/* The minute being paid: a bright mark travelling round the dial once a minute. */}
-        <g className="minute-hand">
-          <circle cx="100" cy="9" r="4" fill="#C17CF2" />
-          <circle cx="100" cy="9" r="9" fill="#C17CF2" opacity="0.25" />
-        </g>
-      </svg>
-      <div className="orb absolute inset-[17%]" />
+    <div className={`relative ${className}`}>
+      <div className="art-glow absolute inset-[15%]" aria-hidden="true" />
+      <Image src="/art/hero-dial.webp" alt="" width={1200} height={1200} priority sizes="(min-width: 768px) 40vw, 90vw" className="float relative" />
     </div>
   )
 }
@@ -41,20 +31,17 @@ export function Hero({ eyebrow, gradient, plain, lead, children, visual }: { eye
         <p className="mt-6 max-w-xl text-lg text-fg-muted">{lead}</p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </div>
-      {visual ?? <MinuteOrb className="mx-auto w-full max-w-md" />}
+      {visual ?? <MinuteDial className="mx-auto w-full max-w-md" />}
     </section>
   )
 }
 
-/** A small glass tile with an icon, the visual for each feature row. */
-export function FeatureArt({ Icon, hue = 0 }: { Icon: LucideIcon; hue?: number }) {
+/** A 3D object for a feature row. Decorative, the text beside it says the same thing. */
+export function FeatureArt({ src }: { src: string }) {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-xs" aria-hidden="true" style={{ filter: hue ? `hue-rotate(${hue}deg)` : undefined }}>
-      <div className="orb-glow absolute inset-[20%]" />
-      <div className="orb absolute inset-[14%] opacity-90" />
-      <div className="absolute inset-[34%] grid place-items-center rounded-3xl border border-white/25 bg-white/10 backdrop-blur-md">
-        <Icon className="size-1/2 text-white" strokeWidth={1.5} />
-      </div>
+    <div className="relative mx-auto w-full max-w-sm">
+      <div className="art-glow absolute inset-[20%]" aria-hidden="true" />
+      <Image src={src} alt="" width={1200} height={1200} sizes="(min-width: 768px) 30vw, 80vw" className="relative" />
     </div>
   )
 }
