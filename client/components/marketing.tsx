@@ -1,7 +1,8 @@
 // Building blocks for the marketing pages. Server components, no client code.
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import Image from 'next/image'
+import { Art3D } from './art3d'
+import type { ArtKind } from '@/lib/art3d/scenes'
 
 export const wrap = 'mx-auto w-full max-w-[var(--container-wide)] px-4'
 
@@ -15,7 +16,7 @@ export function MinuteDial({ className = '' }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
       <div className="art-glow absolute inset-[15%]" aria-hidden="true" />
-      <Image src="/art/hero-dial.webp" alt="" width={1200} height={1200} priority sizes="(min-width: 768px) 40vw, 90vw" className="float relative" />
+      <Art3D kind="dial" poster="/art/hero-dial.webp" priority sizes="(min-width: 768px) 40vw, 90vw" className="float" />
     </div>
   )
 }
@@ -37,11 +38,11 @@ export function Hero({ eyebrow, gradient, plain, lead, children, visual }: { eye
 }
 
 /** A 3D object for a feature row. Decorative, the text beside it says the same thing. */
-export function FeatureArt({ src }: { src: string }) {
+export function FeatureArt({ kind, src }: { kind: ArtKind; src: string }) {
   return (
     <div className="relative mx-auto w-full max-w-sm">
       <div className="art-glow absolute inset-[20%]" aria-hidden="true" />
-      <Image src={src} alt="" width={1200} height={1200} sizes="(min-width: 768px) 30vw, 80vw" className="relative" />
+      <Art3D kind={kind} poster={src} sizes="(min-width: 768px) 30vw, 80vw" />
     </div>
   )
 }

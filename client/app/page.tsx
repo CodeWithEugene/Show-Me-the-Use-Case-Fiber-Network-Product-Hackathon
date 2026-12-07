@@ -24,19 +24,19 @@ export default function Home() {
         </ul>
       </section>
 
-      <Feature eyebrow="Bookings" title="A deposit that" gradient="settles itself." art={<FeatureArt src="/art/booking-lock.webp" />}>
+      <Feature eyebrow="Bookings" title="A deposit that" gradient="settles itself." art={<FeatureArt kind="lock" src="/art/booking-lock.webp" />}>
         <p>When a student books, ten minutes of the lesson are held. Nobody can spend them until the lesson happens or the booking is settled.</p>
         <p>Both of you turn up, and the deposit pays for the first ten minutes. The student does not, and you keep it. You do not, and it goes straight back to them.</p>
       </Feature>
-      <Feature flip eyebrow="Paid as you teach" title="Earnings that arrive" gradient="while you teach." art={<FeatureArt src="/art/minutes-hourglass.webp" />}>
+      <Feature flip eyebrow="Paid as you teach" title="Earnings that arrive" gradient="while you teach." art={<FeatureArt kind="hourglass" src="/art/minutes-hourglass.webp" />}>
         <p>After the deposit, each minute is its own payment from your student to you, done in under a second. You watch your earnings count up during the lesson.</p>
         <p>You keep your whole rate. Students pay a 2.5 percent fee on top, shown before they start.</p>
       </Feature>
-      <Feature eyebrow="Fair to students" title="Pay only for" gradient="the minutes you get." art={<FeatureArt src="/art/pause.webp" />}>
+      <Feature eyebrow="Fair to students" title="Pay only for" gradient="the minutes you get." art={<FeatureArt kind="pause" src="/art/pause.webp" />}>
         <p>Students set a spending limit before they start. If the call drops or either of you leaves, paying pauses within seconds and picks up again when you are both back.</p>
         <p>Stop whenever you like. There are no packages to buy up front.</p>
       </Feature>
-      <Feature flip eyebrow="Receipts" title="Every minute," gradient="accounted for." art={<FeatureArt src="/art/receipt-ribbon.webp" />}>
+      <Feature flip eyebrow="Receipts" title="Every minute," gradient="accounted for." art={<FeatureArt kind="receipt" src="/art/receipt-ribbon.webp" />}>
         <p>Each lesson ends with a receipt that lists every paid minute with its Fiber Network payment reference, so both of you can check it.</p>
       </Feature>
 
