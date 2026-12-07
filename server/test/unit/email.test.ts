@@ -10,7 +10,8 @@ describe('sign in code template', () => {
   it('puts the code in the subject, text and html', () => {
     expect(r.subject).toBe('042917 is your Dakika code')
     expect(r.text).toContain('042917')
-    expect(r.html).toContain('042 917')
+    // One unbroken string, so copying it never picks up a space.
+    expect(r.html).toContain('>042917<')
     expect(r.html).toContain('10 minutes')
   })
   it('escapes what it inserts', () => {

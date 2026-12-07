@@ -33,7 +33,6 @@ function frame(opts: { preheader: string; body: string; appUrl: string }): strin
 
 export function signInCode(args: { code: string; minutes: number; appUrl: string }): Rendered {
   const { code, minutes, appUrl } = args
-  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`
   const text = [
     `Your Dakika sign in code is ${code}.`,
     '',
@@ -46,7 +45,7 @@ export function signInCode(args: { code: string; minutes: number; appUrl: string
   const body = `
       <h1 style="margin:0 0 12px;font-size:20px;line-height:28px;font-weight:700;">Your sign in code</h1>
       <p style="margin:0 0 24px;font-size:15px;line-height:22px;color:${C.muted};">Type this code on the Dakika sign in page.</p>
-      <div style="margin:0 0 24px;padding:18px 0;background:${C.tint};border-radius:10px;text-align:center;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;line-height:40px;font-weight:700;letter-spacing:6px;color:${C.brandDeep};">${esc(spaced)}</div>
+      <div style="margin:0 0 24px;padding:18px 0;background:${C.tint};border-radius:10px;text-align:center;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;line-height:40px;font-weight:700;letter-spacing:10px;color:${C.brandDeep};">${esc(code)}</div>
       <p style="margin:0 0 8px;font-size:14px;line-height:21px;color:${C.ink};">It works for ${minutes} minutes and only once.</p>
       <p style="margin:0;font-size:14px;line-height:21px;color:${C.muted};">If you did not ask for this code, you can ignore this email. Nobody can sign in without it.</p>`
   return { subject: `${code} is your Dakika code`, text, html: frame({ preheader: `Your code is ${code}. It works for ${minutes} minutes.`, body, appUrl }) }

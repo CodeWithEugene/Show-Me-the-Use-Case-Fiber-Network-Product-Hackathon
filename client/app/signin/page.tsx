@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { post, api, ApiError } from '@/lib/api'
 import { useApp } from '@/lib/app-context'
 import { Button, Card, ErrorText, Field, Page, inputCls } from '@/components/ui'
+import { useApi } from '@/lib/use-api'
 
 type Step = { kind: 'email' } | { kind: 'code'; email: string } | { kind: 'signup'; email: string; token: string }
 
@@ -15,6 +16,8 @@ function SignIn() {
   const [step, setStep] = useState<Step>({ kind: 'email' })
   const [error, setError] = useState<ApiError | null>(null)
   const [busy, setBusy] = useState(false)
+  const [code, setCode] = useState('')
+  const [email, setEmail] = useState('')
   const router = useRouter()
   const next = useSearchParams().get('next')
   const { reloadMe } = useApp()
@@ -35,8 +38,8 @@ function SignIn() {
 
   const onEmail = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const email = String(new FormData(e.currentTarget).get('email') ?? '').trim()
-    void run(async () => { await post('/app/auth/start', { email }); setStep({ kind: 'code', email }) })
+    const address = email.trim()
+    void run(async () => { await post('/app/auth/start', { email: address }); setCode(''); setStep({ kind: 'code', email: address }) })
   }
   const onCode = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -44,7 +47,7 @@ function SignIn() {
     const f = new FormData(e.currentTarget)
     void run(async () => {
       const r = await post<{ status: string; user?: { role: string }; signup_token?: string }>('/app/auth/verify', {
-        email: step.email, code: String(f.get('code') ?? '').trim(), shared_device: f.get('shared') === 'on',
+        email: step.email, code, shared_device: f.get('shared') === 'on',
       })
       if (r.status === 'signed_in') return finish(r.user!.role)
       setStep({ kind: 'signup', email: step.email, token: r.signup_token! })
@@ -71,17 +74,20 @@ function SignIn() {
         {step.kind === 'email' && (
           <form onSubmit={onEmail} className="flex flex-col gap-4" noValidate>
             <Field id="email" label="Email address">
-              <input id="email" name="email" type="email" autoComplete="email" required className={inputCls} aria-invalid={!!error} aria-describedby="err" />
+              <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} aria-invalid={!!error} aria-describedby="err" />
             </Field>
             <div id="err"><ErrorText error={error} /></div>
             <Button type="submit" disabled={busy}>Email me a code</Button>
           </form>
         )}
+        {step.kind === 'email' && <DemoCredentials onPick={setEmail} />}
         {step.kind === 'code' && (
           <form onSubmit={onCode} className="flex flex-col gap-4">
             <p>We sent a code to <strong>{step.email}</strong>. It works for 10 minutes.</p>
             <Field id="code" label="Six digit code">
-              <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required className={`${inputCls} tracking-widest`} aria-invalid={!!error} aria-describedby="err" />
+              {/* Digits only. A pasted "123 456" or "123456 " keeps all six digits instead of losing the last one to a space. */}
+              <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} className={`${inputCls} tracking-widest`} aria-invalid={!!error} aria-describedby="err" />
             </Field>
             <p className="flex items-center gap-2">
               <input id="shared" name="shared" type="checkbox" className="size-5" />
@@ -114,5 +120,33 @@ function SignIn() {
         )}
       </Card>
     </Page>
+  )
+}
+
+interface DemoAccounts { pairs: Array<{ pair: number; tutor: { display_name: string; email: string }; student: { display_name: string; email: string } }>; signin_code: string }
+
+/** Shared demo accounts for judges. They get no email: the code below always works for them. */
+function DemoCredentials({ onPick }: { onPick: (email: string) => void }) {
+  const { data } = useApi<DemoAccounts>('/app/demo/accounts')
+  if (!data?.pairs.length) return null
+  return (
+    <details className="mt-6 rounded-md border border-line px-4 py-2">
+      <summary className="min-h-11 cursor-pointer content-center font-medium">Demo credentials</summary>
+      <p className="mt-2 text-sm text-fg-muted">
+        Shared accounts for judges and testers. Pick an address, press &ldquo;Email me a code&rdquo;, then enter the code <strong className="font-mono text-fg">{data.signin_code}</strong>. No email is sent to these addresses.
+      </p>
+      <table className="mt-3 w-full text-sm">
+        <thead><tr className="text-left text-fg-muted"><th className="py-1 font-normal">Who</th><th className="py-1 font-normal">Email</th></tr></thead>
+        <tbody>
+          {data.pairs.flatMap((p) => [p.tutor, p.student].map((a) => (
+            <tr key={a.email} className="border-t border-line">
+              <td className="py-2 pr-3">{a.display_name}</td>
+              <td className="py-1"><button type="button" onClick={() => onPick(a.email)} className="min-h-11 break-all text-left font-mono text-brand underline">{a.email}</button></td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+      <p className="mt-2 mb-2 text-sm text-fg-muted">To see both people at once, open the <a href="/demo/live" className="text-brand underline">side by side demo</a> instead.</p>
+    </details>
   )
 }
