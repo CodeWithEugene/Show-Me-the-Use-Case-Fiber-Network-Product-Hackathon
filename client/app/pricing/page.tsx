@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Check } from 'lucide-react'
-import { Faq, Hero, PillLink, SectionHead, wrap } from '@/components/marketing'
+import { Faq, Hero, HeroArt, PillLink, SectionHead, wrap } from '@/components/marketing'
 
 export const metadata: Metadata = { title: 'Pricing', description: 'Tutors keep their whole rate. Students pay a 2.5 percent fee, shown before they start.' }
 
@@ -19,7 +19,7 @@ const FAQ: Array<[string, string]> = [
 export default function Pricing() {
   return (
     <main>
-      <Hero eyebrow="Pricing" gradient="One small fee." plain="Nothing else." lead="Tutors keep their whole rate. Students pay 2.5 percent on top, and see it before they start." visual={<span />}>
+      <Hero eyebrow="Pricing" gradient="One small fee." plain="Nothing else." lead="Tutors keep their whole rate. Students pay 2.5 percent on top, and see it before they start." visual={<HeroArt kind="tiers" src="/art/pricing-tiers.webp" />}>
         <PillLink href="/signin">Get started</PillLink>
       </Hero>
       <section className={`${wrap} pb-12`}>

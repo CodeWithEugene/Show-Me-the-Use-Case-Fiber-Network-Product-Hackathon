@@ -25,7 +25,7 @@ export function Card({ children, className = '', ...p }: ComponentProps<'section
 
 export function Page({ title, lead, children, wide }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <main className={`mx-auto w-full ${wide ? 'max-w-[var(--container-content)]' : 'max-w-2xl'} px-4 py-10`}>
+    <main className={`mx-auto w-full ${wide ? 'max-w-[var(--container-content)]' : 'max-w-2xl'} px-[var(--gutter)] py-10`}>
       <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight font-bold">{title}</h1>
       {lead && <p className="mt-2 text-fg-muted">{lead}</p>}
       <div className="mt-6 flex flex-col gap-5">{children}</div>

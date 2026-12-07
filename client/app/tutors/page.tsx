@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { BadgeCheck, CalendarX, Link2, Wallet2 } from 'lucide-react'
-import { Banner, Comparison, Hero, PillLink, SectionHead, wrap } from '@/components/marketing'
+import { Banner, Comparison, Hero, HeroArt, PillLink, SectionHead, wrap } from '@/components/marketing'
 
 export const metadata: Metadata = { title: 'For tutors', description: 'Keep your whole rate, get paid during the lesson, and stop losing money to no-shows.' }
 
@@ -14,7 +14,7 @@ const POINTS = [
 export default function Tutors() {
   return (
     <main>
-      <Hero eyebrow="For tutors" gradient="Keep your rate." plain="All of it." lead="Dakika is for tutors who find their own students, at home or abroad, and are tired of late payments, packages paid up front and lessons nobody turned up for.">
+      <Hero visual={<HeroArt kind="hourglass" src="/art/minutes-hourglass.webp" />} eyebrow="For tutors" gradient="Keep your rate." plain="All of it." lead="Dakika is for tutors who find their own students, at home or abroad, and are tired of late payments, packages paid up front and lessons nobody turned up for.">
         <PillLink href="/signin">Start as a tutor</PillLink>
         <PillLink href="/demo/live" variant="ghost">See a lesson first</PillLink>
       </Hero>

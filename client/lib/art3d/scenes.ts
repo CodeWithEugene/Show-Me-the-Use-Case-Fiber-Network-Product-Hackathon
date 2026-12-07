@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js'
 
-export type ArtKind = 'dial' | 'lock' | 'hourglass' | 'pause' | 'receipt' | 'mark'
+export type ArtKind = 'dial' | 'lock' | 'hourglass' | 'pause' | 'receipt' | 'mark' | 'tiers' | 'code'
 export interface Art { group: THREE.Group; update: (t: number) => void }
 
 /** Dark studio with big soft panels in brand colours. The reflections carry the look. */
@@ -178,6 +178,57 @@ const BUILD: Record<ArtKind, () => Art> = {
         })
         roll.rotation.y = -t * 0.8
         group.rotation.y = 0.08 * Math.sin(t * 0.35)
+      },
+    }
+  },
+
+  // Pricing: three plan slabs, layered, the top one carrying a glowing check. They breathe apart and back.
+  tiers() {
+    const group = new THREE.Group(), g = new THREE.Group(); group.add(g)
+    const colours = ['#3F7BFF', '#8d7bff', '#e07af2']
+    const slabs = colours.map((c, i) => {
+      const m = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.22, 1.3, 8, 0.1), holo(c)); m.position.y = -0.55 + i * 0.5; g.add(m); return m
+    })
+    const check = new THREE.Group()
+    // Both strokes meet at the tick's lowest point, (0, 0) in the tick's own plane.
+    const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.24, 8, 24), glow('#ff7ad9', 1.0)); a.rotation.z = Math.PI / 4; a.position.set(-0.13, 0.13, 0); check.add(a)
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.6, 8, 24), glow('#ff7ad9', 1.0)); b.rotation.z = -Math.PI / 4; b.position.set(0.27, 0.27, 0); check.add(b)
+    // Upright and turned back towards the camera, floating over the top slab, so it reads as a tick.
+    check.rotation.y = 0.6; g.add(check)
+    g.rotation.set(0.45, -0.6, 0.05); g.scale.setScalar(1.0); g.position.y = -0.25
+    return {
+      group,
+      update: (t) => {
+        const open = 0.5 + 0.5 * Math.sin(t * 0.9)
+        slabs.forEach((m, i) => { m.position.y = -0.55 + i * (0.42 + 0.16 * open); m.rotation.y = (i - 1) * 0.12 * open })
+        check.position.set(-0.18, slabs[2]!.position.y + 0.32 + 0.05 * Math.sin(t * 1.6), 0)
+        check.scale.setScalar(1 + 0.08 * Math.sin(t * 2.4))
+        group.rotation.y = 0.12 * Math.sin(t * 0.3)
+      },
+    }
+  },
+
+  // For developers: </> made of bars. The brackets slide open, the slash glows.
+  code() {
+    const group = new THREE.Group(), g = new THREE.Group(); group.add(g)
+    const bar = (len: number, mat: THREE.Material) => new THREE.Mesh(new THREE.CapsuleGeometry(0.13, len, 12, 32), mat)
+    const side = (dir: 1 | -1, colour: string) => {
+      const s = new THREE.Group()
+      const up = bar(0.62, holo(colour)); up.rotation.z = dir * Math.PI / 4; up.position.set(0, 0.24, 0); s.add(up)
+      const dn = bar(0.62, holo(colour)); dn.rotation.z = -dir * Math.PI / 4; dn.position.set(0, -0.24, 0); s.add(dn)
+      g.add(s); return s
+    }
+    const left = side(-1, '#8d7bff'), right = side(1, '#e07af2')
+    const slashMat = glow('#ff7ad9', 0.9)
+    const slash = bar(1.25, slashMat); slash.rotation.z = -Math.PI / 9; g.add(slash)
+    g.rotation.set(0.15, -0.45, 0); g.scale.setScalar(1.1)
+    return {
+      group,
+      update: (t) => {
+        const open = 0.5 + 0.5 * Math.sin(t * 1.1)
+        left.position.x = -0.95 - 0.12 * open; right.position.x = 0.95 + 0.12 * open
+        slashMat.emissiveIntensity = 0.7 + 0.6 * open
+        group.rotation.y = 0.14 * Math.sin(t * 0.35)
       },
     }
   },

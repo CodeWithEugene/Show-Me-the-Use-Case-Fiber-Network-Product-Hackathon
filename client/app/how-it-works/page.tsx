@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Banner, Faq, Hero, MinuteDial, PillLink, SectionHead, Steps, wrap } from '@/components/marketing'
+import { Banner, Faq, FeatureArt, Hero, MinuteDial, PillLink, SectionHead, Steps, wrap } from '@/components/marketing'
 
 export const metadata: Metadata = { title: 'How it works', description: 'How Dakika pays tutors minute by minute, holds a deposit for bookings and handles no-shows fairly.' }
 
@@ -45,12 +45,17 @@ export default function HowItWorks() {
       </section>
 
       <section className={`${wrap} py-12`}>
-        <SectionHead eyebrow="Fair either way" title="When things" gradient="go wrong." />
-        <dl className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_2fr]">
+          <div>
+            <SectionHead eyebrow="Fair either way" title="When things" gradient="go wrong." />
+            <div className="mt-6 max-w-xs"><FeatureArt kind="lock" src="/art/booking-lock.webp" /></div>
+          </div>
+        <dl className="grid gap-4 md:grid-cols-2">
           {OUTCOMES.map(([when, then]) => (
             <div key={when} className="rounded-2xl border border-line bg-surface p-6"><dt className="font-semibold">{when}</dt><dd className="mt-2 text-fg-muted">{then}</dd></div>
           ))}
         </dl>
+        </div>
       </section>
 
       <Banner>

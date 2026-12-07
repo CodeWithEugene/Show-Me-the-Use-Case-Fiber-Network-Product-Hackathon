@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { AppProvider } from '@/lib/app-context'
 import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import { Footer, Header } from '@/components/shell'
+import { THEME_BOOT } from '@/components/nav-extras'
 import './globals.css'
 
 // Self hosted by Next at build time, so no request goes to Google from the visitor's browser.
@@ -22,7 +23,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body className="flex flex-col">
         <AppProvider>
           <Header />

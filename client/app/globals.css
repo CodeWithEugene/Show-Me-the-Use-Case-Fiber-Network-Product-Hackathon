@@ -29,7 +29,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-b
 
 /* Soft brand light behind the 3D art, so it sits in the page rather than on it. */
 .art-glow { background: var(--gradient-brand); border-radius: 50%; filter: blur(70px); opacity: 0.35; }
-@media (prefers-color-scheme: light) { .art-glow { opacity: 0.22; } }
 
 @keyframes float { 50% { translate: 0 -10px; rotate: -1.5deg; } }
 .float { animation: float 7s ease-in-out infinite; }
@@ -52,3 +51,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-b
 .site-header.is-wide .site-menu .menu-action { margin: 0 0 0 0.5rem; }
 .site-header.is-measuring * { transition: none !important; }
 @supports not selector(:popover-open) { .site-menu[popover]:not(.\:popover-open) { display: none; } }
+
+/* Theme button: show the action for the scheme currently on screen. Pure CSS, so it is right before any script runs. */
+.theme-to-light { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-to-dark { display: none; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-to-light { display: inline-flex; }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-to-dark { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-to-light { display: inline-flex; }
+/* In the phone menu the icon buttons show their names. */
+.site-header:not(.is-wide) .nav-label { position: static; inline-size: auto; block-size: auto; clip-path: none; overflow: visible; white-space: nowrap; margin: 0; }

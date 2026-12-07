@@ -1,6 +1,8 @@
 /* Design tokens (002 contracts/design-tokens.md). The only place raw colours live. */
 :root {
   color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
   --color-ink: #1C1917; --color-muted: #57534E;
   --color-jacaranda: #5B3FA8; --color-jacaranda-deep: #3F2A80; --color-jacaranda-tint: #EEE8FA;
   --color-paid-l: #0F7A4A; --color-paid-tint-l: #E3F4EA; --color-ochre: #9C520A;
@@ -54,7 +56,7 @@
   --shadow-1: 0 1px 2px rgb(28 25 23 / 0.06), 0 1px 1px rgb(28 25 23 / 0.04);
   --shadow-2: 0 4px 12px rgb(28 25 23 / 0.08);
   --shadow-3: 0 16px 40px rgb(28 25 23 / 0.16);
-  --container-prose: 68ch; --container-content: 72rem; --container-wide: 80rem;
+  --container-prose: 68ch; --container-content: 90rem; --container-wide: 120rem; --gutter: clamp(1rem, 3.5vw, 4rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }

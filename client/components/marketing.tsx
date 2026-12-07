@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Art3D } from './art3d'
 import type { ArtKind } from '@/lib/art3d/scenes'
 
-export const wrap = 'mx-auto w-full max-w-[var(--container-wide)] px-4'
+export const wrap = 'mx-auto w-full max-w-[var(--container-wide)] px-[var(--gutter)]'
 
 export function PillLink({ href, children, variant = 'solid' }: { href: string; children: ReactNode; variant?: 'solid' | 'ghost' }) {
   const cls = variant === 'solid' ? 'bg-fg text-bg hover:opacity-90' : 'border border-line text-fg hover:bg-surface'
@@ -23,24 +23,34 @@ export function MinuteDial({ className = '' }: { className?: string }) {
 
 export function Hero({ eyebrow, gradient, plain, lead, children, visual }: { eyebrow?: string; gradient: string; plain: string; lead: ReactNode; children?: ReactNode; visual?: ReactNode }) {
   return (
-    <section className={`${wrap} grid items-center gap-10 pt-12 pb-16 md:grid-cols-[1.15fr_1fr] md:pt-20`}>
+    <section className={`${wrap} grid items-center gap-10 pt-12 pb-16 md:grid-cols-[1.15fr_1fr] md:pt-20 2xl:gap-24`}>
       <div>
         {eyebrow && <p className="eyebrow text-brand">{eyebrow}</p>}
-        <h1 className="mt-3 text-[clamp(2.6rem,6.5vw,4.6rem)] leading-[1.02] font-bold">
+        <h1 className="mt-3 text-[clamp(2.6rem,5.6vw,6.5rem)] leading-[1.02] font-bold">
           <span className="text-gradient">{gradient}</span><br />{plain}
         </h1>
-        <p className="mt-6 max-w-xl text-lg text-fg-muted">{lead}</p>
+        <p className="mt-6 max-w-2xl text-lg text-fg-muted 2xl:text-xl">{lead}</p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </div>
-      {visual ?? <MinuteDial className="mx-auto w-full max-w-md" />}
+      {visual ?? <MinuteDial className="mx-auto w-full max-w-md 2xl:max-w-xl" />}
     </section>
+  )
+}
+
+/** A page's lead 3D object, live with its still render as the placeholder. */
+export function HeroArt({ kind, src, className = 'mx-auto w-full max-w-md 2xl:max-w-xl' }: { kind: ArtKind; src: string; className?: string }) {
+  return (
+    <div className={`relative ${className}`}>
+      <div className="art-glow absolute inset-[15%]" aria-hidden="true" />
+      <Art3D kind={kind} poster={src} priority sizes="(min-width: 768px) 40vw, 90vw" className="float" />
+    </div>
   )
 }
 
 /** A 3D object for a feature row. Decorative, the text beside it says the same thing. */
 export function FeatureArt({ kind, src }: { kind: ArtKind; src: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-sm">
+    <div className="relative mx-auto w-full max-w-sm 2xl:max-w-md">
       <div className="art-glow absolute inset-[20%]" aria-hidden="true" />
       <Art3D kind={kind} poster={src} sizes="(min-width: 768px) 30vw, 80vw" />
     </div>
@@ -53,8 +63,8 @@ export function Feature({ eyebrow, title, gradient, children, art, flip = false 
       <div className={flip ? 'md:order-2' : ''}>{art}</div>
       <div>
         <p className="eyebrow text-brand">{eyebrow}</p>
-        <h2 className="mt-3 text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-bold">{title} <span className="text-gradient">{gradient}</span></h2>
-        <div className="mt-4 flex max-w-lg flex-col gap-3 text-fg-muted">{children}</div>
+        <h2 className="mt-3 text-[clamp(1.9rem,3.2vw,3.6rem)] leading-tight font-bold">{title} <span className="text-gradient">{gradient}</span></h2>
+        <div className="mt-4 flex max-w-xl flex-col gap-3 text-fg-muted 2xl:text-lg">{children}</div>
       </div>
     </section>
   )
@@ -68,7 +78,7 @@ export function SectionHead({ eyebrow, title, gradient, lead }: { eyebrow?: stri
   return (
     <div className="max-w-2xl">
       {eyebrow && <p className="eyebrow text-brand">{eyebrow}</p>}
-      <h2 className="mt-3 text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-bold">{title}{gradient && <> <span className="text-gradient">{gradient}</span></>}</h2>
+      <h2 className="mt-3 text-[clamp(1.9rem,3.2vw,3.6rem)] leading-tight font-bold">{title}{gradient && <> <span className="text-gradient">{gradient}</span></>}</h2>
       {lead && <p className="mt-4 text-fg-muted">{lead}</p>}
     </div>
   )

@@ -62,7 +62,7 @@ function Live({ id }: { id: string }) {
   const inDeposit = v.deposit && (v.deposit.state === 'held' || v.deposit.state === 'settling') && v.running_minutes <= v.deposit.covers_minutes
 
   return (
-    <main className="mx-auto w-full max-w-[var(--container-content)] px-4 py-6">
+    <main className="mx-auto w-full max-w-[var(--container-content)] px-[var(--gutter)] py-6">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">Session with {other.display_name}</h1>
         <StateChip v={v} />
