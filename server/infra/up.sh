@@ -23,7 +23,8 @@ restart-api)
   i=0; while pgrep -f "node --env-file-if-exists=.env src/main.ts" >/dev/null && [ $i -lt 40 ]; do sleep 1; i=$((i + 1)); done
   pgrep -f "node --env-file-if-exists=.env src/main.ts" >/dev/null && { echo "old api did not stop"; exit 1; }
   (cd "$SERVER" && nohup node --env-file-if-exists=.env src/main.ts >> "$TMP/api.log" 2>&1 & echo $! > "$TMP/api.pid")
-  sleep 6; printf 'api '; curl -s -m 5 localhost:8080/livez || printf 'DOWN'; echo ;;
+  i=0; until curl -s -m 2 localhost:8080/livez >/dev/null || [ $i -ge 60 ]; do sleep 1; i=$((i + 1)); done
+  printf 'api '; curl -s -m 5 localhost:8080/livez || printf 'DOWN'; echo ;;
 status)
   printf 'local api    '; curl -s -m 5 localhost:8080/livez || printf 'DOWN'; echo
   printf 'public api   '; curl -s -m 10 https://dakika-api.codewitheugene.top/livez || printf 'DOWN'; echo
