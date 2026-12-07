@@ -82,6 +82,13 @@ Sign in codes used to be written to a file and never sent. The API now sends the
 
 Later the same day codes moved to SMTP from `dakika@medibora.com` on Truehost. Brevo delivered to Gmail, but into spam, because `codewitheugene.top` publishes `v=spf1 -all` and has no MX. medibora.com has MX, SPF, DKIM and DMARC. The first login attempts failed only because the mailbox was created as `dakika@`, not `noreply@`.
 
+### Site redesign and video call (later on 7 December)
+
+* New look modelled on a design the founder chose: dark first with a light theme, a logo mark (a clock with the paid minute filled in), favicon, home screen icon, manifest and share image, a header that collapses into a popover menu, a footer, and How it works, For tutors and Pricing pages. Every page checked at 375 px with no sideways scroll.
+* Video call in the lesson room, `client/components/session/call.tsx`. Camera, microphone and screen sharing go browser to browser over WebRTC. The session WebSocket carries the setup only: the student offers, the tutor answers, each in one message with its network candidates (the socket limit went from 1 KB to 16 KB, and call messages skip the 2 per second throttle). Tested on the live site with both people side by side: connect, screen share at 1280 by 720, leave, rejoin from either side, and a paid lesson running alongside. The free Jitsi server was ruled out because it cuts embedded calls after about 5 minutes.
+* Known limit. Only public STUN servers, no TURN relay, so two people both behind strict NAT (some mobile networks) may not connect. Add a TURN relay before a pilot. No recording, on purpose (minors, consent, storage).
+* Demo refill, `server/src/demo/refill.ts`. The demo students had spent their money on test lessons, so a judge could not start one. Every minute the API pays a low demo student back from the hub's side of their own channel and sends a demo tutor's earnings back to the hub when the hub can no longer pay them. Both students went from 1.25 to 1,999 CKB on the first pass.
+
 ### Not done yet
 
 * Move the API and nodes to a VPS. Until then the demo is down whenever the Mac sleeps.
