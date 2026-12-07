@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { wsUrl, frameSession } from './api'
 
 export type SocketStatus = 'connecting' | 'open' | 'reconnecting' | 'closed'
@@ -15,6 +15,13 @@ export function useSessionSocket(sessionId: string, onMessage: (m: ServerMessage
   const [closeCode, setCloseCode] = useState<number | null>(null)
   const handler = useRef(onMessage)
   handler.current = onMessage
+  const socket = useRef<WebSocket | null>(null)
+  /** Sends on the live socket. Returns false while it is reconnecting. */
+  const send = useCallback((m: object) => {
+    const ws = socket.current
+    if (ws?.readyState !== WebSocket.OPEN) return false
+    ws.send(JSON.stringify(m)); return true
+  }, [])
 
   useEffect(() => {
     let ws: WebSocket | null = null
@@ -27,6 +34,7 @@ export function useSessionSocket(sessionId: string, onMessage: (m: ServerMessage
     const connect = () => {
       const frame = frameSession()
       ws = new WebSocket(`${wsUrl()}/ws/sessions/${sessionId}`, frame ? [`dakika.demo.${frame}`] : undefined)
+      socket.current = ws
       ws.onopen = () => {
         attempt = 0
         setStatus('open')
@@ -56,5 +64,5 @@ export function useSessionSocket(sessionId: string, onMessage: (m: ServerMessage
     }
   }, [sessionId])
 
-  return { status, closeCode }
+  return { status, closeCode, send }
 }

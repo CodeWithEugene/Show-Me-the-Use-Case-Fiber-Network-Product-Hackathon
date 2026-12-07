@@ -51,7 +51,7 @@ export default function DemoLive() {
                 </div>
                 {closed[role]
                   ? <p className="flex h-[75vh] items-center justify-center px-6 text-center text-fg-muted">This side is offline, as if the call dropped. Watch the other side: the session pauses and no further minute is paid.</p>
-                  : <iframe title={`${role} view`} src={`/demo/frame?pair=${pair}&role=${role}`} className="h-[75vh] w-full" />}
+                  : <iframe title={`${role} view`} src={`/demo/frame?pair=${pair}&role=${role}`} allow="camera; microphone; display-capture; fullscreen; autoplay" className="h-[75vh] w-full" />}
               </section>
             ))}
           </div>

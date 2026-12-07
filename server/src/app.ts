@@ -44,7 +44,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     delegator: (req, cb) => cb(null, (req.url ?? '').startsWith('/v1') ? { origin: false } : { origin: c.APP_ORIGINS, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['content-type', 'idempotency-key', 'x-dakika-demo-session'], exposedHeaders: ['x-request-id', 'retry-after'] }),
   })
   await app.register(rateLimit, { global: false })
-  await app.register(websocket, { options: { maxPayload: 1024 } })
+  // 16 KB fits a video call offer, which carries its network candidates in one message.
+  await app.register(websocket, { options: { maxPayload: 16 * 1024 } })
   app.addHook('onRequest', originCheck)
 
   app.get('/livez', async () => ({ status: 'ok' }))

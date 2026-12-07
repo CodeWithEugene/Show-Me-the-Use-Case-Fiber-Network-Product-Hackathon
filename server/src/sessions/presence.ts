@@ -70,6 +70,17 @@ async function setPresent(sessionId: string, r: Room, role: Role, present: boole
   await hooks?.presenceChanged(sessionId, role, present)
 }
 
+const CALL_KINDS = new Set(['ready', 'offer', 'answer', 'hangup'])
+/**
+ * Passes video call setup to the other participant. The media itself goes browser to browser and never
+ * reaches this server. Only known kinds pass, and an SDP must be a string under 12 KB.
+ */
+function relayCall(r: Room, from: Role, msg: { kind?: string; sdp?: string }): void {
+  if (!msg.kind || !CALL_KINDS.has(msg.kind)) return
+  if (msg.sdp !== undefined && (typeof msg.sdp !== 'string' || msg.sdp.length > 12_000)) return
+  for (const c of r.conns) if (c.role !== from) send(c.ws, { type: 'call', kind: msg.kind, from, ...(msg.sdp ? { sdp: msg.sdp } : {}) })
+}
+
 /** Times out participants who stopped sending heartbeats. Runs every second. */
 let sweeper: NodeJS.Timeout | undefined
 export function startPresenceSweeper(): void {
@@ -121,9 +132,11 @@ export async function presenceRoutes(app: FastifyInstance): Promise<void> {
       conn.beats = conn.beats.filter((t) => now - t < 1000)
       conn.beats.push(now)
       if (conn.beats.length > 10) return ws.close(4408, 'flood')
-      if (conn.beats.length > 2) return
-      let msg: { type?: string; state?: string; visibility?: string; mobile?: boolean }
+      let msg: { type?: string; state?: string; visibility?: string; mobile?: boolean; kind?: string; sdp?: string }
       try { msg = JSON.parse(String(raw)) } catch { return }
+      // Video call setup goes to the other person and is never throttled: a dropped offer would leave the call hanging.
+      if (msg.type === 'call') return relayCall(r, role, msg)
+      if (conn.beats.length > 2) return
       seen()
       if (!r.present[role]) await setPresent(s.id, r, role, true, user.id, 'returned')
       if (msg.type === 'hello') {

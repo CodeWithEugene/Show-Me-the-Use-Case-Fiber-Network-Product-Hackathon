@@ -12,6 +12,7 @@ import { Badge, Banner, Button, Card, ErrorText, LinkButton, Loading, Money } fr
 import { Dialog } from '@/components/dialog'
 import { CapForm, CapRaise } from '@/components/session/cap'
 import { pauseCopy, preflightCopy, type SessionView } from '@/components/session/types'
+import { CallPanel, type CallMessage } from '@/components/session/call'
 
 export default function SessionPage() {
   const { id } = useParams<{ id: string }>()
@@ -28,6 +29,7 @@ function Live({ id }: { id: string }) {
   const [warning, setWarning] = useState<{ minutes_left: number; minutes_left_limited_by: string } | null>(null)
   const [pulse, setPulse] = useState(0)
   const { fmt } = useMoney()
+  const callInbox = useRef<((m: CallMessage) => void) | null>(null)
 
   const refresh = useCallback(async () => {
     try { setV(await api<SessionView>(`/app/sessions/${id}`)); setLoadErr(null) } catch (e) { setLoadErr(e as ApiError) }
@@ -36,6 +38,7 @@ function Live({ id }: { id: string }) {
 
   // Snapshots replace local state; every other message is a hint to refetch the role-filtered view.
   const onMessage = useCallback((m: ServerMessage) => {
+    if (m.type === 'call') return callInbox.current?.(m as unknown as CallMessage)
     if (m.type === 'snapshot') return setV(m.session as SessionView)
     if (m.type === 'tick') { setPulse((n) => n + 1); setRetrying(null) }
     if (m.type === 'retrying') setRetrying(Number(m.attempt))
@@ -43,7 +46,7 @@ function Live({ id }: { id: string }) {
     if (m.type === 'state' && m.state !== 'running') setRetrying(null)
     void refresh()
   }, [refresh])
-  const { status, closeCode } = useSessionSocket(id, onMessage)
+  const { status, closeCode, send } = useSessionSocket(id, onMessage)
 
   const act = async (path: string, body?: unknown) => {
     setBusy(true); setActionErr(null)
@@ -72,6 +75,10 @@ function Live({ id }: { id: string }) {
 
       {closeCode === 4409 && <div className="mt-4"><Banner tone="error">This session is open in too many tabs. Close one and reload.</Banner></div>}
 
+      {v.state !== 'ended' && (
+        <div className="mt-6"><CallPanel role={student ? 'student' : 'tutor'} otherName={other.display_name} send={send} inbox={callInbox} live={status === 'open'} /></div>
+      )}
+
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-5">
           <Card>
@@ -84,7 +91,7 @@ function Live({ id }: { id: string }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-fg-muted">Use your own call. Keep this page open so your minutes are counted.</p>
+            <p className="mt-3 text-sm text-fg-muted">Use the video call above, or your own call. Keep this page open so your minutes are counted.</p>
           </Card>
 
           <div aria-live="assertive">
