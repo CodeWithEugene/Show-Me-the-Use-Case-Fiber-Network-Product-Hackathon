@@ -41,3 +41,10 @@ describe('brevo transport', () => {
     expect(JSON.parse(init.body as string)).toMatchObject({ sender: { name: 'Dakika', email: 'eugene@codewitheugene.top' }, to: [{ email: 'a@b.test' }], textContent: 't', htmlContent: '<p>h</p>' })
   })
 })
+
+describe('smtp settings', () => {
+  it('needs host, user and password', () => {
+    expect(parseConfig({ ...base, EMAIL_TRANSPORT: 'smtp', SMTP_HOST: 'mail.test' }).problems.join()).toMatch(/SMTP_HOST, SMTP_USER and SMTP_PASSWORD required/)
+    expect(parseConfig({ ...base, EMAIL_TRANSPORT: 'smtp', SMTP_HOST: 'mail.test', SMTP_USER: 'u', SMTP_PASSWORD: 'p' }).problems).toEqual([])
+  })
+})

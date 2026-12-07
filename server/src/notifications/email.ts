@@ -1,5 +1,6 @@
-// Transactional email (010). Brevo or Resend over their HTTP APIs, or files under server/tmp/mail for local runs.
+// Transactional email (010). SMTP, Brevo or Resend, or files under server/tmp/mail for local runs.
 import { mkdir, writeFile } from 'node:fs/promises'
+import nodemailer, { type Transporter } from 'nodemailer'
 import { fileURLToPath } from 'node:url'
 import { config } from '../config.ts'
 import { db } from '../db/client.ts'
@@ -28,6 +29,19 @@ export async function sendEmail(e: Email): Promise<void> {
     await db().insert(emailMessages).values({ id, toEmail: e.to, template: e.template, status: 'sent', providerId: 'file' })
     return
   }
+  if (c.EMAIL_TRANSPORT === 'smtp') {
+    try {
+      const info = await smtp().sendMail({ from: c.EMAIL_FROM, to: e.to, replyTo: c.EMAIL_REPLY_TO, subject: e.subject, text: e.text, html: e.html, headers: { 'X-Dakika-Message-Id': id } })
+      await db().insert(emailMessages).values({ id, toEmail: e.to, template: e.template, status: 'sent', providerId: info.messageId ?? null })
+      return
+    } catch (err) {
+      // nodemailer's message names the cause (auth, TLS, refused recipient) and never contains the password.
+      const reason = `smtp ${(err as Error).message}`.slice(0, 300)
+      log().error({ template: e.template, transport: 'smtp', reason }, 'email_send_failed')
+      await db().insert(emailMessages).values({ id, toEmail: e.to, template: e.template, status: 'failed', error: reason })
+      throw new AppError('internal', 'internal_error', 'We could not send the email. Please try again.')
+    }
+  }
   const res = await (c.EMAIL_TRANSPORT === 'brevo' ? sendBrevo(e, id) : sendResend(e, id)).catch(() => null)
   if (!res?.ok) {
     // The provider's reason (bad key, unverified sender) is what an operator needs. It never contains the key.
@@ -38,6 +52,18 @@ export async function sendEmail(e: Email): Promise<void> {
   }
   const body = (await res.json().catch(() => ({}))) as { id?: string; messageId?: string }
   await db().insert(emailMessages).values({ id, toEmail: e.to, template: e.template, status: 'sent', providerId: body.messageId ?? body.id ?? null })
+}
+
+let transporter: Transporter | undefined
+/** One pooled SMTP connection, set up the way the MediBora backend sets it up. */
+function smtp(): Transporter {
+  const c = config()
+  transporter ??= nodemailer.createTransport({
+    host: c.SMTP_HOST, port: c.SMTP_PORT, secure: c.SMTP_PORT === 465, requireTLS: c.SMTP_PORT !== 465,
+    auth: { user: c.SMTP_USER, pass: c.SMTP_PASSWORD }, tls: { rejectUnauthorized: true },
+    pool: true, connectionTimeout: 8_000, socketTimeout: 12_000,
+  })
+  return transporter
 }
 
 /** "Dakika <a@b.c>" or "a@b.c" to Brevo's { name, email }. */
