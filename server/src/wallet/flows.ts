@@ -69,6 +69,7 @@ export async function activationStep(accountId: string): Promise<'ready' | 'wait
     } finally {
       await gateway.cancelInvoice(accountId, probe.paymentHash).catch(() => undefined)
     }
+    await syncTutorChannels(accountId)
     await db().transaction(async (tx) => {
       await tx.update(paymentAccounts).set({ activationStep: 'done', activatedAt: new Date() }).where(eq(paymentAccounts.id, accountId))
       await setReadiness(tx, accountId, row.userId!, 'ready')
@@ -93,6 +94,30 @@ export async function activationStep(accountId: string): Promise<'ready' | 'wait
   }
   await enqueue('wallet.activation_step', { accountId }, { startAfterSeconds: STEP_SECONDS })
   return 'waiting'
+}
+
+/**
+ * Fills in tutor_inbound records still waiting for their channel: the real channel id, state and balances
+ * as the tutor's node reports them. Pairs each record with one ready public hub channel not yet recorded.
+ * Safe to rerun. Returns how many records were filled in.
+ */
+export async function syncTutorChannels(accountId: string): Promise<number> {
+  const hub = await hubAccount()
+  const tutor = (await accountInfo(accountId))!
+  const recorded = new Set((await db().select({ id: channels.channelId }).from(channels).where(isNotNull(channels.channelId))).map((r) => r.id))
+  const ready = (await listChannels(tutor, hub.pubkey)).filter((ch) => ch.is_public && ch.state.state_name === 'ChannelReady' && !recorded.has(ch.channel_id))
+  const waiting = await db().select().from(channels).where(and(eq(channels.accountId, accountId), eq(channels.purpose, 'tutor_inbound'), sql`${channels.channelId} is null`))
+  let filled = 0
+  for (const [i, row] of waiting.entries()) {
+    const ch = ready[i]
+    if (!ch) break
+    await db().update(channels).set({
+      channelId: ch.channel_id, state: 'ChannelReady', readyAt: row.readyAt ?? new Date(), lastSyncedAt: new Date(),
+      localBalance: ch.local_balance, remoteBalance: ch.remote_balance, offeredTlcBalance: ch.offered_tlc_balance, receivedTlcBalance: ch.received_tlc_balance,
+    }).where(eq(channels.id, row.id))
+    filled++
+  }
+  return filled
 }
 
 // ---------- Mock top up (F06) ----------
