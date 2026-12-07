@@ -24,14 +24,16 @@ export default function DemoLive() {
   const p = data?.pairs.find((x) => x.pair === pair)
   return (
     <main className="mx-auto w-full max-w-[1600px] px-4 py-6">
-      <h1 className="text-3xl font-bold">A lesson that pays as it happens</h1>
-      <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-fg-muted">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
+      <div className="mx-auto max-w-3xl text-center">
+        <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight font-bold">A lesson that <span className="text-gradient">pays as it happens</span></h1>
+        <ol className="mt-4 flex flex-col gap-1 text-fg-muted">{STEPS.map((s, i) => <li key={s}><span className="font-semibold text-brand">{i + 1}.</span> {s}</li>)}</ol>
+      </div>
       {error && <div className="mt-4"><Banner tone="error">{error.message}</Banner></div>}
       {!data && !error && <Loading />}
       {data && data.pairs.length === 0 && <div className="mt-4"><Banner tone="paused">The demo accounts are being prepared. Try again in a few minutes.</Banner></div>}
       {data && p && (
         <>
-          <p className="mt-3 text-sm text-fg-muted">
+          <p className="mt-4 text-center text-sm text-fg-muted">
             Demo speed, one billed minute every {data.tick_seconds} seconds.{' '}
             {data.pairs.length > 1 && <>Pair: {data.pairs.map((x) => (
               <button key={x.pair} type="button" onClick={() => setChosen(x.pair)} aria-pressed={x.pair === pair} className="mx-1 min-h-11 underline aria-pressed:font-semibold aria-pressed:text-brand">
