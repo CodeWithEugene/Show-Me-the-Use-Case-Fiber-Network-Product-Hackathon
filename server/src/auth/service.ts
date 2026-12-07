@@ -9,6 +9,7 @@ import { AppError } from '../shared/errors.ts'
 import { defaultDisplayCurrency } from '../shared/money-display.ts'
 import { hmac, sha256, safeEqual } from '../platform/crypto.ts'
 import { sendEmail } from '../notifications/email.ts'
+import { signInCode } from '../notifications/templates.ts'
 import { publish } from '../events/bus.ts'
 import { audit } from '../ops/audit.ts'
 
@@ -63,10 +64,7 @@ export async function startSignIn(rawEmail: string, now = new Date()): Promise<{
     return { email, resend_available_at: new Date(now.getTime() + c.SIGNIN_RESEND_COOLDOWN_SECONDS * 1000).toISOString(), expires_in_seconds: c.SIGNIN_CODE_TTL_MINUTES * 60 }
   })
   if (!demo) {
-    await sendEmail({
-      to: email, template: 'sign_in_code', subject: `${code} is your Dakika code`,
-      text: `Your Dakika sign in code is ${code}.\n\nIt works for ${c.SIGNIN_CODE_TTL_MINUTES} minutes. If you did not ask for it, you can ignore this email.`,
-    })
+    await sendEmail({ to: email, template: 'sign_in_code', ...signInCode({ code, minutes: c.SIGNIN_CODE_TTL_MINUTES, appUrl: c.APP_URL }) })
   }
   return result
 }

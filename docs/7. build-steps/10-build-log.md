@@ -76,6 +76,10 @@ Lessons from setting it up.
 * The API host is one level deep (`dakika-api`), because Cloudflare's free certificate covers `*.codewitheugene.top` but not `*.dakika.codewitheugene.top`. An unused `api.dakika.codewitheugene.top` record is left in DNS and can be deleted.
 * The default `~/.cloudflared/config.yml` belongs to a different tunnel, so tunnel commands must pass `--config server/infra/cloudflared/config.yml` and the tunnel id.
 
+### Email
+
+Sign in codes used to be written to a file and never sent. The API now sends them through Brevo (the provider the portfolio site uses) with a branded HTML and plain text template, logs the provider's reason when a send fails, and has tests for the template and the Brevo request. The Brevo key is stored as a sensitive variable in the portfolio's Vercel project and cannot be read back, so it has to be added to `server/.env` by hand.
+
 ### Not done yet
 
 * Move the API and nodes to a VPS. Until then the demo is down whenever the Mac sleeps.

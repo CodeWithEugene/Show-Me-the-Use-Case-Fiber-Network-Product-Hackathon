@@ -64,6 +64,19 @@ kill $(cat server/tmp/api.pid) && server/infra/up.sh
 
 The API runs migrations on start. Logs are in `server/tmp/api.log`, `server/tmp/tunnel.log` and `.fiber/node<N>/fnn.log`.
 
+## Email
+
+Sign in codes go out through Brevo's transactional API, the same provider and verified sender the codewitheugene.top portfolio uses. The template is `server/src/notifications/templates.ts` (HTML and plain text), the sender is `server/src/notifications/email.ts`.
+
+| Setting in `server/.env` | Value |
+|---|---|
+| `EMAIL_TRANSPORT` | `brevo` (or `file`, which writes emails to `server/tmp/mail` and sends nothing) |
+| `EMAIL_PROVIDER_API_KEY` | The Brevo API key. Secret, never commit it |
+| `EMAIL_FROM` | `Dakika <eugene@codewitheugene.top>`. Must be a verified sender or on a domain authenticated in Brevo |
+| `EMAIL_REPLY_TO` | Optional, defaults to `EMAIL_FROM` |
+
+Restart the API after changing them. Demo accounts never receive email, they use the published demo code. Every send is recorded in the `email_messages` table, and a failure is logged as `email_send_failed` with Brevo's reason, for example an unverified sender.
+
 ## Verify after any change
 
 1. `server/infra/up.sh status` shows `{"status":"ok"}` three times and five nodes on version 0.10.1.
@@ -104,6 +117,7 @@ cloudflared tunnel --config server/infra/cloudflared/config.yml route dns --over
 | `/api/...` returns 502 from Cloudflare | Tunnel down, or a proxy that forwards `cf-*` headers | Check `up.sh status`, keep the proxy route |
 | API exits at start with a leader lock message | Another API process holds the lock | `kill $(cat server/tmp/api.pid)`, wait 5 seconds, run `up.sh` |
 | Payments fail with no route | A node's view of the network is stale after sleep | The API reconnects to the hub on its own. If it persists, restart that node with `nodes.sh down` then `nodes.sh up 4` |
+| Nobody receives sign in codes | `EMAIL_TRANSPORT` is still `file`, or the key or sender is wrong | Check `grep email_send_failed server/tmp/api.log` and the `email_messages` table |
 | A demo student runs out of money | Judges spent it, there is no automatic refill yet | Rerun `pnpm --dir server demo:provision` |
 
 More background is in [docs/7. build-steps/09-deploy-and-operations-runbook.md](docs/7.%20build-steps/09-deploy-and-operations-runbook.md) and [docs/7. build-steps/10-build-log.md](docs/7.%20build-steps/10-build-log.md).

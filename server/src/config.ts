@@ -47,9 +47,10 @@ const schema = z.object({
   OPERATOR_EMAILS: z.string().default('').transform((s) => s.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)),
 
   // 010 notifications
-  EMAIL_TRANSPORT: z.enum(['resend', 'file']).default('file'),
-  EMAIL_FROM: z.string().default('Dakika <noreply@dakika.codewitheugene.top>'),
+  EMAIL_TRANSPORT: z.enum(['brevo', 'resend', 'file']).default('file'),
+  EMAIL_FROM: z.string().regex(/^[^<>]*<[^<>@\s]+@[^<>\s]+>$|^[^<>@\s]+@[^<>\s]+$/, 'must be an address or Name <address>').default('Dakika <eugene@codewitheugene.top>'),
   EMAIL_PROVIDER_API_KEY: z.string().optional(),
+  EMAIL_REPLY_TO: z.string().optional(),
   EMAIL_SENDING_ENABLED: bool(true),
 
   // 005 tutor workspace
@@ -106,7 +107,7 @@ export function parseConfig(env: Record<string, string | undefined>): { config?:
   // Constitution II pins fnn 0.10.1. Local and test may point at fiber-forge, whose image is pinned by the tool.
   if (hosted && c.FIBER_VERSION !== '0.10.1') problems.push('config: FIBER_VERSION must be 0.10.1 on hosted environments')
   if (hosted && c.EMAIL_TRANSPORT === 'file') problems.push('config: EMAIL_TRANSPORT file is local only')
-  if (c.EMAIL_TRANSPORT === 'resend' && !c.EMAIL_PROVIDER_API_KEY) problems.push('config: EMAIL_PROVIDER_API_KEY required for resend')
+  if (c.EMAIL_TRANSPORT !== 'file' && !c.EMAIL_PROVIDER_API_KEY) problems.push(`config: EMAIL_PROVIDER_API_KEY required for ${c.EMAIL_TRANSPORT}`)
   if (hosted && c.NODE_PROVIDER === 'forge') problems.push('config: NODE_PROVIDER forge is local only')
   if (hosted && /^change-?me/i.test(c.SESSION_SECRET + c.APP_ENCRYPTION_KEY)) problems.push('config: SESSION_SECRET placeholder')
   if (c.DEMO_MODE_ENABLED && !c.DEMO_SIGNIN_CODE && c.DAKIKA_ENV !== 'test') problems.push('config: DEMO_SIGNIN_CODE required when DEMO_MODE_ENABLED')
