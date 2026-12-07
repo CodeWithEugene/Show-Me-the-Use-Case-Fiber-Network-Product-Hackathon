@@ -80,6 +80,8 @@ Lessons from setting it up.
 
 Sign in codes used to be written to a file and never sent. The API now sends them through Brevo (the provider the portfolio site uses) with a branded HTML and plain text template, logs the provider's reason when a send fails, and has tests for the template and the Brevo request. The Brevo key is stored as a sensitive variable in the portfolio's Vercel project and cannot be read back, so it has to be added to `server/.env` by hand.
 
+Later the same day codes moved to SMTP from `dakika@medibora.com` on Truehost. Brevo delivered to Gmail, but into spam, because `codewitheugene.top` publishes `v=spf1 -all` and has no MX. medibora.com has MX, SPF, DKIM and DMARC. The first login attempts failed only because the mailbox was created as `dakika@`, not `noreply@`.
+
 ### Not done yet
 
 * Move the API and nodes to a VPS. Until then the demo is down whenever the Mac sleeps.

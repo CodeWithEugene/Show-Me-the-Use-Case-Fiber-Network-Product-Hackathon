@@ -68,17 +68,30 @@ The API runs migrations on start. Logs are in `server/tmp/api.log`, `server/tmp/
 
 ## Email
 
-Sign in codes go out through Brevo's transactional API, the same provider and verified sender the codewitheugene.top portfolio uses. The template is `server/src/notifications/templates.ts` (HTML and plain text), the sender is `server/src/notifications/email.ts`.
+Sign in codes are sent by SMTP from the mailbox `dakika@medibora.com` on Truehost (`sbg106.truehost.cloud`, port 587, STARTTLS). medibora.com has MX, SPF, DKIM and DMARC records, so mail reaches the inbox. The transport is set up the same way as the MediBora backend's mailer. The template is `server/src/notifications/templates.ts` (HTML and plain text), the sender code is `server/src/notifications/email.ts`.
 
 | Setting in `server/.env` | Value |
 |---|---|
-| `EMAIL_TRANSPORT` | `brevo` (or `file`, which writes emails to `server/tmp/mail` and sends nothing) |
-| `EMAIL_PROVIDER_API_KEY` | The Brevo API key. Secret, never commit it |
-| `EMAIL_FROM` | `Dakika <eugene@codewitheugene.top>`. Must be a verified sender or on a domain authenticated in Brevo |
-| `EMAIL_FROM` note | Currently `Dakika <noreply@codewitheugene.top>`. The whole `codewitheugene.top` domain is authenticated in Brevo, so any address on it can send |
-| `EMAIL_REPLY_TO` | An inbox someone reads. `codewitheugene.top` has no MX record, so no address on it can receive mail, replies included |
+| `EMAIL_TRANSPORT` | `smtp`. Also possible are `brevo`, `resend`, or `file`, which writes emails to `server/tmp/mail` and sends nothing |
+| `SMTP_HOST`, `SMTP_PORT` | `sbg106.truehost.cloud`, `587` |
+| `SMTP_USER` | `dakika@medibora.com`, a mailbox of its own in the medibora.com cPanel, so it can be switched off without touching MediBora |
+| `SMTP_PASSWORD` | That mailbox's password. Secret, never commit it. Reset it in cPanel under Email, Email Accounts, Manage |
+| `EMAIL_FROM` | `Dakika <dakika@medibora.com>`. Must be the SMTP mailbox, the server only sends as the address that logged in |
+| `EMAIL_REPLY_TO` | An inbox someone reads |
 
-Restart the API after changing them. Demo accounts never receive email, they use the published demo code. Every send is recorded in the `email_messages` table, and a failure is logged as `email_send_failed` with Brevo's reason, for example an unverified sender.
+Check a new password before restarting, then restart.
+
+```bash
+cd server && node --env-file=.env -e 'import("nodemailer").then(async ({default: nm}) => { await nm.createTransport({ host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT, requireTLS: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD } }).verify(); console.log("ok") })'
+```
+
+```bash
+server/infra/up.sh restart-api
+```
+
+Demo accounts never receive email, they use the published demo code. Every send is recorded in the `email_messages` table, and a failure is logged as `email_send_failed` with the server's reason.
+
+Why not Brevo from codewitheugene.top. That domain's SPF record is `v=spf1 -all` and it has no MX, so Gmail put the codes in spam. The Brevo transport still works if those records are fixed.
 
 ## Verify after any change
 
@@ -120,7 +133,7 @@ cloudflared tunnel --config server/infra/cloudflared/config.yml route dns --over
 | `/api/...` returns 502 from Cloudflare | Tunnel down, or a proxy that forwards `cf-*` headers | Check `up.sh status`, keep the proxy route |
 | API exits at start with a leader lock message | Another API process holds the lock | `kill $(cat server/tmp/api.pid)`, wait 5 seconds, run `up.sh` |
 | Payments fail with no route | A node's view of the network is stale after sleep | The API reconnects to the hub on its own. If it persists, restart that node with `nodes.sh down` then `nodes.sh up 4` |
-| Nobody receives sign in codes | `EMAIL_TRANSPORT` is still `file`, or the key or sender is wrong | Check `grep email_send_failed server/tmp/api.log` and the `email_messages` table |
+| Nobody receives sign in codes | `EMAIL_TRANSPORT` is still `file`, the SMTP password changed, or `SMTP_USER` is not the mailbox name (Truehost answers `535 Incorrect authentication data`) | Check `grep email_send_failed server/tmp/api.log` and the `email_messages` table |
 | A demo student runs out of money | Judges spent it, there is no automatic refill yet | Rerun `pnpm --dir server demo:provision` |
 
 More background is in [docs/7. build-steps/09-deploy-and-operations-runbook.md](docs/7.%20build-steps/09-deploy-and-operations-runbook.md) and [docs/7. build-steps/10-build-log.md](docs/7.%20build-steps/10-build-log.md).
