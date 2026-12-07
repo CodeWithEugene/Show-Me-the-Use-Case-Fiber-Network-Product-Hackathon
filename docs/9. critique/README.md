@@ -7,6 +7,7 @@ An honest review of everything done before and during the first build days, the 
 | [J](../_research/notes/J-updates-2026-12-07.md) | Everything that changed since 4 December (competitors, CKBoost quests, Fiber) |
 | [K](../_research/notes/K-strategy-red-team.md) | Adversarial red team of the strategy, with a score estimate per criterion |
 | [L](../_research/notes/L-scope-and-code-review.md) | Feasibility of the specs and a line by line review of the first commit, with a revised 11 day plan |
+| [Grill](02-grill-against-the-welcome-email.md) | Hostile review of the whole project against the welcome email, the four workshops and the CKBoost fields |
 
 ## Verdict
 

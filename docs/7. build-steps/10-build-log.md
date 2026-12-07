@@ -89,9 +89,23 @@ Later the same day codes moved to SMTP from `dakika@medibora.com` on Truehost. B
 * Known limit. Only public STUN servers, no TURN relay, so two people both behind strict NAT (some mobile networks) may not connect. Add a TURN relay before a pilot. No recording, on purpose (minors, consent, storage).
 * Demo refill, `server/src/demo/refill.ts`. The demo students had spent their money on test lessons, so a judge could not start one. Every minute the API pays a low demo student back from the hub's side of their own channel and sends a demo tutor's earnings back to the hub when the hub can no longer pay them. Both students went from 1.25 to 1,999 CKB on the first pass.
 
+### Fixes after the grill (evening of 7 December)
+
+The review in `docs/9. critique/02-grill-against-the-welcome-email.md` found these, and each is now fixed and checked.
+
+| Problem | Fix | Proof |
+|---|---|---|
+| New sign ups never got a payment account, the pool of four nodes was all taken by the demo pairs | Four more nodes (5 to 8) funded with 10,000 CKB each from the hub's on chain wallet by `server/infra/fiber/fund.mjs`, which decrypts fnn's key file the way fnn does. A job every 5 minutes gives a node to anyone still waiting. `/health` shows `user_nodes.free` | `free: 4` on `/health` |
+| Every payer node belonged to Dakika | A student can pay the booking deposit from their own Fiber node. The deposit row records `payer = own_node`, the booking confirms from the tutor's invoice alone, release and settle read the invoice, receipts and reconciliation do too. `server/infra/fiber/own-node-pay.mjs` connects, opens a channel the payer funds and pays | Over the internet from a node on the founder's Mac to the AWS hub, 250 CKB held, booking confirmed, the tutor cancelled, the payer's 900 CKB spendable again with nothing locked. Three database tests |
+| Outside nodes could not reach the hub | The hub listens on a public address, `/ip4/51.21.112.212/tcp/8400`. A WebSocket route through the Cloudflare tunnel was tried first, fnn would not dial it, so it was dropped | Same test as above |
+| The backend lived on a laptop | Moved to AWS EC2 `dakika-backend`, t4g.small in Stockholm, three systemd services that start on boot. The Mac copy of `.fiber/` is marked moved and `nodes.sh` refuses to start it | `smoke walkin 2` passes on the server, 4 minutes paid, paused on the drop, resumed |
+| `/demo/live` named a third person in its banner | The window's own demo banner is hidden on that page, the headline now says "A lesson that cannot go unpaid" | |
+| Three package scripts pointed at missing files | Removed | |
+| README read like generated text and sent judges to agent instructions | Rewritten short, around what the organiser asked for | |
+
+Two Fiber details found on the way. fnn's default `max_fee_rate` is 5 per thousand, below Dakika's 2.5 percent, so an outside payer must pass `max_fee_rate` 30 or routing reports no path. A hold invoice's 16 hour final expiry also needs `tlc_expiry_limit` above fnn's default.
+
 ### Not done yet
 
-* Move the API and nodes to a VPS. Until then the demo is down whenever the Mac sleeps.
-* Tutor interviews, team, video, Quest 2 answers.
-* An independent payer (a node Dakika does not run), the main answer to the custody question.
-* Real email sending (sign in codes are written to a file locally). The demo does not need email.
+* Tutor interviews, a teammate, the demo video, and the 15 Quest 2 answers in the founder's own words (`docs/8. submission/submission/10-ckboost-field-answers.md` holds the facts).
+* A TURN relay for video calls on strict mobile networks.

@@ -8,9 +8,10 @@ The deliverables require us to say what is fully working and what is mocked or s
 |---|---|---|
 | Per minute payments between tutor and student | **Real**, Fiber testnet, fnn 0.10.1, routed through the Dakika hub | Same on mainnet |
 | Hold invoice deposits, settle and cancel | **Real**, Fiber testnet | Same |
-| Hub routing fee as Dakika's revenue | **Real** if spike D2 passes, otherwise a separate fee invoice | Same |
+| Hub routing fee as Dakika's revenue | **Real**, 2.5 percent on the hub's channel toward the tutor (spike D2) | Same |
 | Inbound liquidity for tutors | **Real**, hub opens a channel toward each tutor | Same, plus the official Fiber LSP |
-| Tutor and student Fiber nodes | **Real**, hosted by us (option B, custodial on testnet) or by CKB KeyWay (option A) | Non custodial, keys on the user's device |
+| Tutor and student Fiber nodes | **Real**, hosted by us, custodial on testnet | Non custodial, keys on the user's device |
+| Deposit paid from the student's own node | **Real**, Dakika holds nothing, the hub is public at 51.21.112.212:8400 | Same |
 | Email login | **Real** | Same |
 | Presence, pause, resume, cap, end | **Real** | Same |
 | Receipts with payment references | **Real**, verifiable against node records | Same, with PDF and tax exports |

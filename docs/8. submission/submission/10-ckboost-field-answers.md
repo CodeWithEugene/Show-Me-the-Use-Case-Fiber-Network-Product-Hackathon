@@ -1,105 +1,133 @@
-# CKBoost field answers (paste ready)
+# CKBoost "Share your project details" answer kit
 
-Plain text answers for each expected CKBoost field, written so they read well when exported to a spreadsheet. Update the field names once the submission quest is published (expected around 11 December). Replace every {TO FILL}.
+The quest has 15 fields and is open now. The organiser said unedited AI text is easy to spot and will score poorly, so this file does not hold finished answers. For each field it holds the exact question, the verified facts you can use, and what is still missing. Write each answer yourself in two to five sentences, in your own voice, then check it against the facts here.
 
----
+Answers become public when you submit, so leave out anything a rival could copy that you would rather keep. Submit a few days before the final week so it is not lost in the rush.
 
-**Project name**
+Rules for every answer.
 
-Dakika
+* Say what is real and what is simulated. Judges reward honesty and punish claims they can disprove.
+* Put the trust boundary next to every guarantee. "Dakika hosts these nodes" belongs in the same sentence as the guarantee it qualifies.
+* Separate what a real user did from what you expect the market to do.
 
----
+## 1. Team update
 
-**Team name and members**
+> List all team members if there are changes. What will each person contribute, how do your skills complement one another? Non developers welcome. Solo teams write N/A, and the organiser strongly advises bringing someone on.
 
-{TO FILL team name}. {Name, role}. {Name, role}. {Name, role}. {Name, role}.
+Facts. Registered solo as CodeWithEugene. The email, this field, the Best Team prize ($1,000) and the MDI talk all push for a team. Post hackathon support needs one.
 
----
+Missing. A second person. The most useful one runs the tutor interviews and the pilot, and voices the video. If nobody joins, write N/A and one honest line on how you cover research and outreach.
 
-**Project overview (what it does and who it is for)**
+## 2. Team name
 
-Dakika lets independent tutors in Kenya get paid by the minute, live, by students anywhere in the world. A tutor shares a room link. While tutor and student are both in the session, the student pays the tutor once a minute over Fiber Network through our hub. Tutors keep 100 percent of their rate (students pay a 2.5 percent fee on top) instead of the 67 to 82 percent Preply leaves after commission, get paid during the lesson instead of days later, and can never be owed more than one minute. Bookings take a 10 minute deposit held in a Fiber hold invoice, so no-shows are fair for both sides.
+Missing. Pick one. "Dakika" is fine.
 
----
+## 3. Project overview
 
-**What problem does it solve?**
+> What are you building, who is it for, what can users do?
 
-Kenyan tutors who teach students abroad lose 18 to 33 percent of each lesson to platforms (Preply keeps 100 percent of every trial lesson), wait 5 to 14 days to be paid, and lose another 3 percent or more getting money onto M-Pesa. When they teach students directly to avoid fees, they carry all the risk of late payment, non payment and no-shows. Students, in turn, prepay packages and pay full hours for calls that drop. Every current option is either prepaid or pay later. Dakika makes the lesson and its payment happen at the same time.
+Facts.
+* For independent online tutors in Kenya who teach students abroad, and the students or parents who pay them.
+* A booking holds a 10 minute deposit in a Fiber hold invoice. During the lesson the student pays the tutor once a billed minute over Fiber. A student no-show pays the tutor, a tutor no-show returns the deposit.
+* Live at https://dakika.codewitheugene.top, side by side demo at `/demo/live`.
 
----
+## 4. Problem or pain point
 
-**Target audience and market research**
+> What real problem, how painful, frequent or costly, how do people cope today?
 
-Beachhead. Independent online tutors in Kenya with direct students abroad, and the students or parents who pay them. Online tutoring is an $8B to $12B market worldwide. Kenya claims over 300,000 digital jobs created in 2025 and press estimates say over 1.5 million Kenyans earn in foreign currency online. A Stripe survey summary reports that 68 percent of Sub Saharan independent workers would accept stablecoin payouts. Our own research. {TO FILL interviews, survey, ranked pains, quotes}.
+Facts (sources in `docs/4. problem/03-evidence-and-numbers.md`).
+* Preply keeps 100 percent of trial lessons and 18 to 33 percent after.
+* PayPal to M-Pesa costs 3 percent. Sending $200 into Sub Saharan Africa averaged 8.46 percent in Q3 2025.
+* Tutors with direct students carry the risk of late payment, non payment and no-shows.
 
----
+Missing. Any Kenya specific number. The evidence file says none was found. Your own interviews are the only way to fill this, and they would make this the strongest answer in the form.
 
-**Product market fit evidence**
+## 5. Value proposition
 
-{TO FILL. Interview findings, pilot usage (tutors, sessions, minutes, success rate), intent to continue, best quotes.} Price gap. On a $15 lesson a tutor receives $15.00 on Dakika (the student pays $15.38 including the fee) against $10.05 to $12.30 on Preply depending on commission tier, and is paid during the lesson.
+> One or two sentences on the main benefit, not features.
 
----
+Facts. Markus Rahardja's test is one sentence a grandparent understands. The product line is "Lessons that cannot go unpaid."
 
-**User acquisition strategy**
+Write. Who it is for, what changes for them, compared with today. No mention of channels or invoices.
 
-Founder led recruiting from our interviews and pilot, Kenyan online teaching communities on Facebook, WhatsApp, TikTok and YouTube, university networks, and the CKB Off-Chain Nairobi community. Founding tutors pay no fees for three months. Every tutor brings their own students, so growth is built in. Next, referral credits and partnerships with tutoring agencies and language schools.
+## 6. Target audience
 
----
+> Specific people or organisations, their needs, and who is not your user.
 
-**System design (important user and developer flows)**
+Facts. Kenyan tutors who already have direct students abroad (English, maths and sciences for international curricula, coding, Kiswahili, music). Not your user, tutors who only teach through a marketplace that finds students for them, and students who want a marketplace to find a tutor.
 
-Tutor signs up with email, sets a rate, and gets a hosted Fiber node with an inbound channel from our hub. Student signs up, tops up (simulated on testnet) and gets a channel to the hub. In a session, our engine runs once a minute while both are present. The tutor node creates an invoice, our gateway checks payee, amount and cap, the student node pays it through the hub, and the tutor node confirms it paid before the counters and receipt update. Disconnects pause within 15 seconds. Failed payments retry, then pause with a plain reason. Bookings use a hold invoice deposit, settled to the tutor on a student no-show or once both have stayed 10 minutes (covering those minutes), and released on a tutor no-show or an earlier end. Dakika's 2.5 percent fee is the hub's routing fee.
+## 7. Market research and size
 
----
+> What research have you done? Estimate TAM, SAM and SOM with assumptions.
 
-**Setup environment (local environment and stack)**
+Facts. Online tutoring is about $8B to $12B worldwide (analyst estimates, soft). Over 1.5M Kenyans reportedly earn online in foreign currency (unaudited press).
 
-Node 26.14.0, pnpm 12, Docker. fnn 0.10.1 Docker images for all Fiber nodes. fiber-forge for a local CKB plus Fiber network in development. Next.js web app, Node and TypeScript API with WebSockets, Postgres. Hosted on Vercel Pro at dakika.codewitheugene.top and a VPS with Docker Compose behind a Cloudflare Tunnel at api.dakika.codewitheugene.top. Full steps in the README.
+Missing. The bottom up sizing Alvin Evander asked for. Number of Kenyan tutors with direct overseas students you can name a way to reach, times lessons a month, times average lesson value, times 2.5 percent. Show each assumption. Add your interview count and what they said.
 
----
+## 8. Competition and differentiation
 
-**CKB and Fiber tooling used**
+> Alternatives, why now, what is hard to copy.
 
-Fiber node fnn 0.10.1 and its JSON-RPC (new_invoice, hold invoices with payment_hash, settle_invoice, cancel_invoice, send_payment with dry_run and fee limits, get_invoice, get_payment, open_channel with tlc_fee_proportional_millionths, connect_peer, list_channels). CKB testnet. CCC for treasury transfers. fiber-forge and Fiber Test Lab for local testing. {CKB KeyWay if chosen.}
+Facts.
+* Today tutors use Preply or similar, or bill direct students by PayPal, Wise or M-Pesa, usually prepaid blocks or after the fact.
+* Sesh (another entry, published 6 December) pays coaches per 10 seconds during a call. It has no bookings, deposits or no-show handling, and its payer balance is custodial.
+* Dakika's difference is the booking guarantee and the option for a student to pay the deposit from their own node, which Dakika never holds.
+* Why now. Fiber hold invoices make a conditional deposit possible without an escrow agent. Kenya's VASP Act 2025 now gives a licensing path for on and off ramps.
 
----
+## 9. Product market fit
 
-**Current functionality (in detail)**
+> What suggests adoption and repeat use beyond incentives?
 
-Email sign in. Tutor profile with rate and room and booking links. Automatic hosted Fiber nodes and tutor inbound liquidity. Simulated top up that opens a real student channel. Live sessions with per minute Fiber payments, live counters, receipt lines with payment references, spending cap with warning and extension, presence based pause and resume, plain language retries and failure pauses. Bookings with hold invoice deposits and automatic no-show resolution. Receipts reconciled with node records. Simulated M-Pesa withdrawal. Balances in USD and KES. Health endpoint and operator page. Demo mode for judges.
+Missing. Evidence. Markus said retention without rewards is the real test. If you have none yet, say so and say what you will measure (lessons per tutor per week, tutors still using it after 4 weeks).
 
----
+## 10. Validation and traction
 
-**What is mocked or simulated**
+> Real world testing during the hackathon.
 
-Card, bank and M-Pesa top ups and withdrawals are simulated on testnet and labelled in the app. USD and KES prices use a fixed demo exchange rate. In this build we host users' Fiber node keys (custodial on testnet), and production moves keys to the user's device. {RUSD and video call status.} All payments, deposits and receipts are real Fiber testnet payments.
+Facts (system tests, not user traction). 105 billed minutes in 24 hours, 99 percent paid first time, median 0.57 s. Booked lesson, tutor no-show and dropped connection all pass end to end on testnet. A deposit was paid from a Fiber node outside Dakika over the internet and returned in full on cancel.
 
----
+Missing. Real people. Present any pilot lessons as usability tests with what each person said and did.
 
-**Future functionality, roadmap and go to market**
+## 11. User experience, onboarding and go to market
 
-Pilot with 50 tutors in Q1 2027 with licensed on and off ramps, RUSD settlement and M-Pesa withdrawal. Mainnet in Q2 2027 with non custodial nodes using the official Fiber hosted LSP. Then all paid live time (coaching, consulting, interpretation, remote hourly work), Dakika for Teams for agencies, and later prefunded shift pay and Indonesian corridors with rupiah payout. Funding path through Spark, the Community Fund DAO and the advisors' session.
+> Discovery, first use, onboarding, how you reach users.
 
----
+Facts. Tutor signs up with email, sets a rate, shares a booking link on WhatsApp. No wallet or seed phrase. Student opens the link, books, sets a spending cap.
 
-**Repository link**
+Write. Where you will find the first 20 tutors, by name of group or community. The tutor brings their own students, so each tutor is also a channel.
 
-{TO FILL}
+## 12. Revenue model and sustainability
 
----
+> Pricing, ongoing costs, margins, acquisition cost, token reliance.
 
-**Video link**
+Facts.
+* 2.5 percent paid by the student on top, collected as the hub's routing fee on Fiber. Tutors keep 100 percent of their rate.
+* Costs. Server (about $18 a month now), hub liquidity of 5,900 CKB locked per tutor channel, on and off ramp partner fees later.
+* No token.
 
-{TO FILL}
+Missing. The capital cost of hub liquidity per tutor on mainnet and how long the fee takes to repay it. An honest all in student cost including the on ramp, compared with Wise.
 
----
+## 13. Fiber use and system design
 
-**Hosted demo link**
+> How you use Fiber and why, the main flow, how the parts fit.
 
-{TO FILL}. Judge guide on the demo status page. Stays live through February 2027.
+Facts. Hold invoices for the deposit (settle or cancel on the lesson's outcome). One invoice per billed minute paid through the hub. Hub routing fee as revenue. Dry run before a lesson. Hub at a public address so outside nodes can open channels. All nodes fnn 0.10.1 on the public testnet. The README's "How it uses Fiber" table is the short version.
 
----
+Trust boundary. Hosted student and tutor nodes are custodial. The own node deposit is not.
 
-**AI allowance claim**
+## 14. Technical implementation and roadmap
 
-{TO FILL tool and amount, at most $20, with receipt.}
+> Stack, CKB or Fiber tools, what works, what is mocked, what is next.
+
+Facts. Next.js web app on Vercel. Node and TypeScript API, Postgres, nine fnn 0.10.1 nodes on an AWS server. Fiber JSON-RPC. CCC for on chain transfers between Dakika's own nodes. Simulated, top ups, withdrawals and the KES exchange rate. Next, tutors on their own nodes, licensed ramps, mainnet.
+
+## 15. Security, regulation and key risks
+
+> Risks, jurisdictions, safeguards, where you need expert advice.
+
+Facts to cover.
+* Custody. Hosted nodes mean Dakika holds keys, which makes it a likely virtual asset service provider under Kenya's VASP Act 2025. Production needs a licence or a licensed partner.
+* Minors. Many tutoring students are children. Parents pay, no recording of calls, video is browser to browser.
+* Node RPC never leaves the server, only the hub's P2P port is public.
+* Testnet only. No real money moves.
+* Where you need advice. VASP licensing, cross border tax for tutors, child safeguarding.

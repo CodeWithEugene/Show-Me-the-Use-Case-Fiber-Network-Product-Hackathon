@@ -28,6 +28,19 @@ Send to neon@nervos.community or ask in Build on CKB.
 7. Is a mainnet deployment rewarded, or is testnet expected?
 8. Will preparation week recordings be shared?
 
+## Update on 7 December
+
+The [welcome email of 5 December](welcome-email-2026-12-05-complete.md) settles some of the questions above.
+
+| Question | Status |
+|---|---|
+| 2. Submission quest | Partly answered. It opens during the last week. Its fields are still unknown. A separate project details quest with 15 fields is open now. |
+| 3. Setup instructions | Answered. Fiber `v0.11.0-rc1` carries Hosted LSP, there is no shared LSP, and teams run their own Fiber service. Dakika stays on `v0.10.1`. |
+| 8. Recordings | Answered. All four are on YouTube and summarised in the email notes. |
+| 1, 4, 5, 6, 7 | Still open. |
+
+New actions are listed in the [audit of the email notes](welcome-email-2026-12-05-complete.md#what-this-means-for-dakika). The inference below that the talks were shared by email is now confirmed. Registrations stood at 106 on 7 December.
+
 ## Confirmed facts versus inferences
 
 | Statement | Status |

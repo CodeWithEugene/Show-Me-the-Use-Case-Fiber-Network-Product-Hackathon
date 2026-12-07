@@ -1,6 +1,6 @@
 # 1. All hackathon info
 
-Everything known about the Show Me the Use Case, Fiber Network Product Hackathon (4 to 18 December 2026), researched on 4 December 2026.
+These notes cover the Show Me the Use Case Fiber Network Product Hackathon, which runs from 4 to 18 December 2026. The original research is from 4 December, and the welcome email and workshop notes were reviewed on 7 December.
 
 | File | What it covers |
 |---|---|
@@ -10,6 +10,7 @@ Everything known about the Show Me the Use Case, Fiber Network Product Hackathon
 | [04-fiber-network-technical-brief.md](04-fiber-network-technical-brief.md) | What Fiber can and cannot do today, versions, economics, architecture, libraries, traps |
 | [05-resources-and-links.md](05-resources-and-links.md) | Every useful link |
 | [06-action-checklist-and-open-questions.md](06-action-checklist-and-open-questions.md) | What to do now and what to ask the organiser |
+| [Welcome email, complete notes in one file](welcome-email-2026-12-05-complete.md) | Everything from the 5 December email, its links, the four workshops, the Fiber release, CKBoost quests and the audit, in a single document |
 
 ## The ten things that matter most
 

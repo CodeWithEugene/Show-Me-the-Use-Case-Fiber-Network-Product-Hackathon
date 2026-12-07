@@ -1,27 +1,19 @@
-# Team (draft)
+# Team
 
-Teams are strongly encouraged, there is a $1,000 Best Team prize, and a team is required for post hackathon support.
+The organiser, the CKBoost team field and the MDI Ventures talk all favour teams, there is a $1,000 Best Team prize, and post hackathon support requires a team. This file says what is true today. Do not list anyone who has not agreed to join.
 
-> Default until the team is confirmed (PD-01 in `specs/decisions.md`). A solo entry by CodeWithEugene with roles documented and a named outside reviewer. Teams are encouraged and there is a $1,000 Best Team prize, so add members here if the team grows.
+## Today
 
-## Team name
+| Name | Role | GitHub |
+|---|---|---|
+| CodeWithEugene | Founder. Product, Fiber integration, backend, web app, deployment | https://github.com/CodeWithEugene |
 
-{TO FILL. Working suggestion "Team Dakika".}
+## The one hire that changes the most
 
-## Members
+A second person who knows Kenyan tutors, developer or not. They would own the tutor interviews, recruit the first pilot tutors, and voice the demo video. That one person fills CKBoost fields 1, 7, 9 and 10, which are the weakest today.
 
-| Name | Role | Responsibilities | GitHub | Telegram | Email (CKBoost registration) |
-|---|---|---|---|---|---|
-| {TO FILL} (CodeWithEugene) | {TO FILL} | {TO FILL} | https://github.com/CodeWithEugene | {TO FILL} | {TO FILL} |
-| {TO FILL} | Product and market lead | Interviews, pilot, market write up, submission | | | |
-| {TO FILL} | Fiber and backend engineer | Hub, nodes, gateway, session engine, deposits, tests | | | |
-| {TO FILL} | Web front end engineer | Tutor and student apps, live meter, receipts, mobile | | | |
-| {TO FILL} | Design and video | UI, copy, screenshots, demo video | | | |
+When someone joins, add them above with their role, and update the registration on CKBoost with their Telegram handle and email.
 
-## How we worked as a team (for the Best Team prize)
+## If the entry stays solo
 
-{TO FILL at the end. Short paragraph on roles, daily stand ups, how research shaped the build, the pilot, and how decisions were recorded in `docs/7. build-steps/04-spikes-and-decisions.md`.}
-
-## Why us
-
-{TO FILL. One or two sentences on the team's link to the problem (Kenya based, knows tutors, prior builds).}
+Say so plainly in field 1 ("N/A") and in the submission, and say who outside the team helped (for example tutors interviewed). Never write "and team".
