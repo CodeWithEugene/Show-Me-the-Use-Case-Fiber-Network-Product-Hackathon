@@ -125,32 +125,32 @@ Every response carries `X-Request-Id`. Errors use the shared envelope. Contracts
 
 Every constant, environment variable and secret is listed once in [`specs/constants.md`](../specs/constants.md). `.env.example` and `src/config.ts` mirror it. Copy `.env.example` to `.env` locally. On the VPS, secrets live in a root only env file filled from the team vault.
 
-## Getting started (once the code lands)
+## Getting started
 
-Local development against a local Fiber network.
+Local development runs real fnn 0.10.1 nodes on the public Fiber testnet. The step by step guide is in the root [README](../README.md#run-it-yourself). In short, `infra/fiber/nodes.sh up 4` starts a hub and four pool nodes, you fund them from the faucet, then `db:up`, `db:migrate`, `dev`, `pool:register` and `demo:provision`.
 
-```bash
-npx @truthixify/fiber-forge up trio
-```
-
-```bash
-pnpm install                     # from the repository root
-cp server/.env.example server/.env
-pnpm --dir server db:migrate
-pnpm --dir server dev
-```
+| File | Does |
+|---|---|
+| `infra/fiber/nodes.sh` | Start, stop and check the local nodes (`up N`, `down`, `status`) |
+| `infra/fiber/wallets.mjs` | Print each node's testnet funding address and balance |
+| `infra/fiber/pay.mjs` | One raw payment student to hub to tutor, with latency and fee |
+| `infra/fiber/hold.mjs` | A hold invoice deposit cancelled, then one settled |
+| `infra/cloudflared/config.yml` | Publishes only the API through the `dakika` tunnel |
 
 | Script | Does |
 |---|---|
 | `pnpm dev` | Run the API with reload |
 | `pnpm test` | Unit tests |
-| `pnpm test:fiber` | Integration tests against the local fiber-forge network |
+| `pnpm test:db` | Money path tests against a real Postgres and a fake Fiber gateway |
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm demo:provision` | Create or repair the demo accounts (safe to rerun) |
-| `pnpm ops:node-pool` | Top up the pool of ready user nodes |
-| `pnpm smoke` | Smoke test against the hosted stack |
+| `pnpm pool:register` | Register the hub and pool nodes with the API |
+| `pnpm smoke [walkin\|booked\|tutor-no-show\|all] [pair]` | Run whole lessons end to end as both people |
 
-## Running on the VPS
+## Running on the VPS (planned)
+
+Today the API runs on the founder's Mac behind the tunnel, see `docs/7. build-steps/09-deploy-and-operations-runbook.md`.
+
 
 Step by step instructions (firewall, Cloudflare Tunnel, hub node, public node channels, node pool, treasury) are in [`docs/7. build-steps/01-environment-setup.md`](../docs/7.%20build-steps/01-environment-setup.md). The hub, in short.
 

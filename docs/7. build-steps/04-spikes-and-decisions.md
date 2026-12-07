@@ -73,3 +73,8 @@ Result (7 December). **CKB with USD and KES display.** The RUSD faucet is still 
 | 2026-12-04 | The cap covers everything the student pays, deposit and fees included | One number the student can trust |
 | 2026-12-04 | Testnet rates limited to $0.50 a minute, mock withdrawals refill hub liquidity | Keeps the demo usable through January |
 | 2026-12-04 | Postgres as the database | One choice everywhere |
+| 2026-12-07 | Own node pool (D1 option B), five fnn 0.10.1 nodes started by `server/infra/fiber/nodes.sh` | KeyWay cannot pay from the server without an emailed code, and our own nodes worked first time |
+| 2026-12-07 | Lead the pitch with the booking guarantee, not the per minute meter | Sesh already pays coaches by the second. The held deposit and no-show handling are what it does not have |
+| 2026-12-07 | Student nodes fund their own channel to the hub, prefunded from the faucet | Replaces the treasury transfer, so the money in the channel is the student node's, and testnet top ups work |
+| 2026-12-07 | Side by side judge view at `/demo/live` with a session per frame | A judge sees both people in one window without a private window or second device |
+| 2026-12-07 | Host the web app on Vercel and the API through the `dakika` Cloudflare tunnel at `dakika-api.codewitheugene.top`, from the Mac until a VPS exists | Live today. The free Cloudflare certificate does not cover `api.dakika.codewitheugene.top` |

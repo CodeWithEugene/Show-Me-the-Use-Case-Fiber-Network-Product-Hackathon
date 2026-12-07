@@ -15,7 +15,7 @@ The deliverables require us to say what is fully working and what is mocked or s
 | Presence, pause, resume, cap, end | **Real** | Same |
 | Receipts with payment references | **Real**, verifiable against node records | Same, with PDF and tax exports |
 | Video call | **Real** embedded call, or presence only with the pair's own call tool | Same |
-| Student top up by card, bank or M-Pesa | **Mocked**. Testnet CKB sent from our treasury, labelled on screen | Licensed on ramp partner |
+| Student top up by card, bank or M-Pesa | **Mocked**. Each student node is prefunded from the public testnet faucet, and a top up opens a real channel from that node to the hub. Labelled on screen | Licensed on ramp partner |
 | Tutor withdrawal to M-Pesa | **Mocked**, labelled on screen | Licensed VASP partner (for example Kotani Pay or Yellow Card, to be approached) |
 | Prices in USD and KES | **Simulated** using a fixed demo exchange rate for testnet CKB, labelled | Stablecoin (RUSD) settlement with live FX for KES |
 | Stablecoin settlement | **Stretch**. Real only if RUSD is obtained in time | RUSD by default |

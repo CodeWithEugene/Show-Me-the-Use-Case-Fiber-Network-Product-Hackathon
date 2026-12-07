@@ -44,6 +44,8 @@ Only SSH is open. The API is published through a Cloudflare Tunnel (section 3a),
 
 ## 3a. Domains, Cloudflare Tunnel and Vercel (day 1)
 
+> **Changed on 7 December.** The API is at `dakika-api.codewitheugene.top`, not `api.dakika.codewitheugene.top`, because Cloudflare's free certificate does not cover two levels of subdomain. The tunnel is called `dakika` and its config is `server/infra/cloudflared/config.yml`. Local development no longer uses fiber-forge, it runs real nodes on the public testnet with `server/infra/fiber/nodes.sh`. See `10-build-log.md`.
+
 | Host | Purpose |
 |---|---|
 | `dakika.codewitheugene.top` | Web app on Vercel Pro |

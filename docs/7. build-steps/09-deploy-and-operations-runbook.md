@@ -2,13 +2,28 @@
 
 How to deploy, monitor and keep Dakika running through judging (January 2027).
 
-## Deploy
+## Current hosting (7 December)
+
+Until a VPS exists, the API, Postgres and the five Fiber nodes run on the founder's Mac and the web app runs on Vercel. Details and the reasons are in `10-build-log.md`.
+
+| Part | Start or redeploy |
+|---|---|
+| Fiber nodes | `server/infra/fiber/nodes.sh up 4`, check with `nodes.sh status` |
+| Postgres | `pnpm --dir server db:up` |
+| API | `pnpm --dir server dev` (or `node --env-file=.env src/main.ts` from `server/`) |
+| Tunnel | `cloudflared tunnel --config server/infra/cloudflared/config.yml run 65eb236f-dc3c-4f55-864a-40c6961cb06b` |
+| Web app | `vercel deploy --prod` from `client/`. Production env `API_PROXY_TARGET` and `NEXT_PUBLIC_WS_URL` point at `dakika-api.codewitheugene.top` |
+| Check | https://dakika.codewitheugene.top/api/livez, then `pnpm --dir server smoke all 2` |
+
+If the site loads but the demo says it cannot reach Dakika, the Mac is asleep or one of the processes above has stopped.
+
+## Deploy (planned, once on the VPS)
 
 1. Merge to `main`. CI runs tests.
 2. The web app in `client/` deploys automatically to Vercel or Fly.io.
 3. On the VPS. `cd /srv/dakika/server/infra && git pull && docker compose up -d --build api`.
 4. Run `pnpm db:migrate` inside the API container if the schema changed.
-5. Run `server/scripts/smoke.sh` against the hosted stack. Do not announce or record until it passes.
+5. Run `pnpm --dir server smoke all 2` against the hosted stack (set `SMOKE_API_URL`). Do not announce or record until it passes.
 
 Never redeploy the Fiber containers casually. Changing a node image or config can affect channels. Stop, back up the data directory, change, start, verify.
 

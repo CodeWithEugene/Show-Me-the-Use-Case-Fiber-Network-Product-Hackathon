@@ -1,0 +1,84 @@
+# Build log
+
+What was actually built, measured and decided, day by day. The plan lives in `03-day-by-day-plan.md`. This file records what happened.
+
+## Monday 7 December 2026 (day 4)
+
+Commit `37a9b6a`. Starting point was commit `0c33652`, which typechecked and passed its unit tests but had never made a Fiber payment, was not hosted, and had four P0 bugs listed in `docs/_research/notes/L-scope-and-code-review.md`.
+
+### Direction agreed
+
+* Keep Dakika and Kenyan tutors. Lead the pitch with the booking guarantee (a held deposit, fair no-show handling) rather than the per minute meter, because Sesh already pays coaches by the second.
+* Prove everything on the public testnet with measured numbers before adding features.
+* Cut scope to the judge path in note L section 2. The specs stay as the roadmap.
+
+### Fiber network
+
+* Five fnn 0.10.1 nodes from the official release binary, run by `server/infra/fiber/nodes.sh`. Node 0 is the hub (RPC 8300), nodes 1 to 4 are the user pool (RPC 8301 to 8304). RPC listens on 127.0.0.1 only. Keys and data live in `.fiber/` at the repository root, which is gitignored.
+* Funded from the Nervos testnet faucet, 100,000 CKB for the hub and 10,000 CKB for each pool node. `server/infra/fiber/wallets.mjs` prints each node's funding address and balance.
+* Two demo pairs provisioned by `pnpm demo:provision`. Each tutor has a 5,900 CKB public channel from the hub with the 2.5 percent fee. Each student funded a 2,000 CKB private channel to the hub from its own on chain balance.
+
+### Measured results
+
+| What | Result | How to repeat |
+|---|---|---|
+| First payment, student to hub to tutor, 25 CKB | `Success` and `Paid` in 109 ms | `node server/infra/fiber/pay.mjs` |
+| Hub fee | 0.625 CKB on 25 CKB, exactly 2.5 percent | same |
+| Hold invoice cancelled | `Received` in 205 ms, cancelled and payer `Failed` in 203 ms, student balance unchanged | `node server/infra/fiber/hold.mjs` |
+| Hold invoice settled | `Paid` and `Success` 206 ms after `settle_invoice` | same |
+| Hub to tutor channel open | About 80 seconds to `ChannelReady` | `pnpm demo:provision` |
+| App minutes paid | 22 of 22 first time across 5 lessons, median 0.57 s | `/app/demo/snapshot` |
+| Walk in lesson with a dropped connection | Paused, nothing paid while away, resumed by itself | `pnpm smoke walkin 2` |
+| Booked lesson | Deposit covered minutes 1 to 10, settled at minute 10, per minute from 11, 312 s at demo speed | `pnpm smoke booked 2` |
+| Tutor never joins | Deposit returned to the student after the grace period, 256 s | `pnpm smoke tutor-no-show 2` |
+
+Example payment references. Minutes `0x193be24dcc81222fea8af9fcd4bc1a69155c6a0df400edd56445a78cbab5eb9d`, `0xa91eaf81000269ad76fefd6a632056e91985c12577aac4c515773280e48f4a52`. Settled deposit `0x849bae91402f9a5cf72472fe1655fd88cabe423ca3e8045a2f3823daa7bc0b42`.
+
+### Bugs fixed
+
+| Finding (note L) | Fix | Where |
+|---|---|---|
+| P0 1, top up refused outside fiber-forge | The student's own node opens the channel to the hub, after connecting and waiting for the peer handshake | `server/src/wallet/flows.ts` |
+| P0 2, a failed invoice lookup read as expired paid a minute twice | Lookup errors are retried. A request is only replaced once the payer node says the old payment failed or never existed | `server/src/sessions/ticks.ts` |
+| P0 3, ending near minute 10 charged the first minutes twice | Finalize waits for a running settle. No bundle is paid when the deposit is settling or settled. Release reports the real deposit state | `server/src/sessions/deposit.ts`, `engine.ts`, `bookings/service.ts` |
+| P0 4, the early end bundle made a new request on every retry | The stored request is checked and reused. A second payment never starts while the first is in flight | `server/src/sessions/deposit.ts` |
+| P1 5, idempotency check outside the per node queue | Moved inside the queue, only "not found" counts as absent | `server/src/fiber/gateway.ts` |
+| P1 6, "covered by deposit" counter never right | Session view sends `covers_minutes` | `server/src/sessions/service.ts`, `client/app/s/[id]/page.tsx` |
+| P1 7, Resume errored after a restart | `service_interrupted` can be resumed | `server/src/sessions/machine.ts`, `service.ts` |
+| P1 8, empty balance shown as a routing failure | Payer balance is checked before calling it a route failure | `server/src/sessions/ticks.ts` |
+| P1 9, leader lock could silently disable the sweeps | Waits up to 60 seconds for the lock, then refuses to start | `server/src/platform/leader.ts`, `main.ts` |
+| P1 10, no tests for the money paths | Five tests against a real Postgres and a fake gateway | `server/test/db/money-paths.test.ts` |
+| P1 11, missing `.env.example` and scripts | Added `server/.env.example`, `client/.env.example` and `scripts/smoke.ts` | |
+| P2 14, two deposit completions at once | One completion per deposit at a time | `server/src/bookings/deposits.ts` |
+| P2 16, no config safety checks | Fee limit must cover the hub fee, hold must be at least 16 hours, lead plus session plus safety release must fit in the hold | `server/src/config.ts` |
+| New, found on testnet | A held deposit stays inside the payer's `local_balance` and is also reported as `offered_tlc_balance`. The app counted it as spendable. Spendable is now the difference | `server/src/wallet/service.ts` |
+| New, found on testnet | `open_channel` right after `connect_peer` fails until peers exchange Init, and two channel opens from one node in a row fail until the first funding transaction is in a block. Provisioning now waits for both | `server/src/wallet/flows.ts`, `scripts/demo-provision.ts` |
+
+Still open from note L. P1 12 (demo refill so judges cannot drain the demo students), P2 13 (two money formatters), P2 15 (receipt sequence order during a settle), P2 17 (a background tab still counts as present), P2 18 (Safari and `Secure` cookies on localhost).
+
+### Product changes
+
+* Side by side judge view at `/demo/live`. Both people of a demo pair in one window, each frame signed in separately through a demo only session header (and a WebSocket subprotocol, since browsers cannot set headers on sockets). Each side has a "Drop the connection" button to show the pause.
+* Landing page now leads with "Lessons that cannot go unpaid", explains the three no-show outcomes, and shows the measured testnet numbers live from `/app/demo/snapshot`.
+* Inside a demo frame the header is reduced to the navigation.
+* Demo sign in rate limit raised from 10 to 40 a minute, since one side by side load signs in twice.
+
+### Hosting
+
+| Part | Where |
+|---|---|
+| Web app | Vercel project `dakika`, https://dakika.codewitheugene.top |
+| API and WebSockets | https://dakika-api.codewitheugene.top, Cloudflare tunnel `dakika` to `localhost:8080`, config in `server/infra/cloudflared/config.yml` |
+| API, Postgres and the five nodes | The founder's Mac, for now |
+
+Lessons from setting it up.
+* The browser calls `/api` on the app's own origin, so the session cookie is first party. This is a small proxy route (`client/app/api/[...path]/route.ts`), not a Next rewrite, because a rewrite forwards Cloudflare's `cf-connecting-ip` header and Cloudflare then refuses the request.
+* The API host is one level deep (`dakika-api`), because Cloudflare's free certificate covers `*.codewitheugene.top` but not `*.dakika.codewitheugene.top`. An unused `api.dakika.codewitheugene.top` record is left in DNS and can be deleted.
+* The default `~/.cloudflared/config.yml` belongs to a different tunnel, so tunnel commands must pass `--config server/infra/cloudflared/config.yml` and the tunnel id.
+
+### Not done yet
+
+* Move the API and nodes to a VPS. Until then the demo is down whenever the Mac sleeps.
+* Tutor interviews, team, video, Quest 2 answers.
+* An independent payer (a node Dakika does not run), the main answer to the custody question.
+* Real email sending (sign in codes are written to a file locally). The demo does not need email.

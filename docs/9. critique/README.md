@@ -82,6 +82,23 @@ P1 items include the idempotency check running outside the per node queue, the "
 9. **Rewrite the pitch** with trust boundaries next to every guarantee, an honest all in cost next to Wise, and the right per minute precedents, then draft the 15 Quest 2 answers by hand from it.
 10. **Follow the revised day plan** in note L section 2.3, with the full judge path on hosted testnet by Friday 11 December as the checkpoint.
 
+## Status at the end of 7 December
+
+| Step | State |
+|---|---|
+| 1. Hub on fnn 0.10.1, connected and funded | Done, on the founder's Mac rather than a VPS |
+| 2. Fix the four P0 bugs with tests, add `server/.env.example` | Done, plus most P1 items and one new bug found on testnet |
+| 3. Spikes D2 and D3 on testnet, D1 decided | Done, results in `docs/7. build-steps/04-spikes-and-decisions.md` |
+| 4. 10 then 60 paid minutes in a row, published numbers | 22 of 22 so far, median 0.57 s. The 60 minute run is still to do |
+| 5. Cut scope | Agreed in practice, frozen specs not yet moved under "Later" |
+| 6. Differentiate from Sesh | Booked lesson with held deposit and tutor no-show return proven, landing page rewritten around it |
+| 7. One side of the money independent | Not started |
+| 8. Ten tutor interviews | Not started |
+| 9. Rewrite the pitch | Landing page and README done, Quest 2 answers not started |
+| 10. Full judge path hosted by Friday 11 December | Live at https://dakika.codewitheugene.top/demo/live |
+
+The full record is in `docs/7. build-steps/10-build-log.md`.
+
 ## Decisions only you can make
 
 | Question | Why it matters |

@@ -14,10 +14,11 @@ How we build Dakika between 4 and 18 December 2026.
 | [07-demo-video-runbook.md](07-demo-video-runbook.md) | Video setup, scenes and publishing |
 | [08-risk-register.md](08-risk-register.md) | Risks, mitigations, fallbacks, owners |
 | [09-deploy-and-operations-runbook.md](09-deploy-and-operations-runbook.md) | Deploy, monitor, incidents, backups, submission freeze |
+| [10-build-log.md](10-build-log.md) | What was actually built, measured, fixed and decided each day |
 
 ## The three milestones that matter
 
-1. **Day 4 (7 Dec).** A 10 minute session pays 10 real ticks on testnet.
+1. **Day 4 (7 Dec).** A 10 minute session pays 10 real ticks on testnet. Done, see `10-build-log.md`.
 2. **Day 8 (11 Dec).** Every Must feature works on the hosted stack, including failures and deposits.
 3. **Day 10 (13 Dec).** Real tutors run real sessions with real students.
 

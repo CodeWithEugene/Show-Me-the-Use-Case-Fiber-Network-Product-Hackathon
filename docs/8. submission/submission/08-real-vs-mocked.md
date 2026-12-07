@@ -19,7 +19,7 @@ Dakika's per minute payments, booking deposits and receipts are real Fiber Netwo
 | Presence, pause, resume, cap, end | Real |
 | Receipts with payment references, reconciled with node records | Real |
 | Video call in the room | {Real embedded call, or presence only with the pair's own call tool, per spike D4} |
-| Student top up by card, bank or M-Pesa | Mocked. Testnet CKB from our treasury, labelled |
+| Student top up by card, bank or M-Pesa | Mocked. Student nodes are prefunded from the testnet faucet, then a real channel opens to the hub. Labelled |
 | Tutor withdrawal to M-Pesa | Mocked, labelled |
 | USD and KES prices | Simulated with a fixed demo exchange rate, labelled |
 | Stablecoin (RUSD) settlement | {Real if obtained, otherwise not in this build} |
