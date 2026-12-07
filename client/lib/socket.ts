@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { WS_URL } from './api'
+import { wsUrl, frameSession } from './api'
 
 export type SocketStatus = 'connecting' | 'open' | 'reconnecting' | 'closed'
 export interface ServerMessage { type: string; version?: number; [k: string]: unknown }
@@ -25,7 +25,8 @@ export function useSessionSocket(sessionId: string, onMessage: (m: ServerMessage
     const mobile = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile ?? /Mobi/.test(navigator.userAgent)
 
     const connect = () => {
-      ws = new WebSocket(`${WS_URL}/ws/sessions/${sessionId}`)
+      const frame = frameSession()
+      ws = new WebSocket(`${wsUrl()}/ws/sessions/${sessionId}`, frame ? [`dakika.demo.${frame}`] : undefined)
       ws.onopen = () => {
         attempt = 0
         setStatus('open')

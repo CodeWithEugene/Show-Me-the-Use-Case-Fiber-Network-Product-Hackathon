@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useApp, type Me } from '@/lib/app-context'
 import { post } from '@/lib/api'
 import { Card, LinkButton, Loading } from './ui'
@@ -16,6 +16,22 @@ export function Header() {
   const path = usePathname()
   const router = useRouter()
   const signOut = async () => { await post('/app/auth/signout').catch(() => undefined); await reloadMe(); router.push('/') }
+  // Inside the side by side demo the outer page already carries the banners and the frame is short.
+  const [framed, setFramed] = useState(false)
+  useEffect(() => setFramed(window.self !== window.top), [])
+  if (framed) {
+    return (
+      <header className="border-b border-line bg-surface">
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 px-4 py-1">
+          <ul className="flex flex-1 flex-wrap gap-4">
+            {(me ? NAV[me.role] ?? [] : []).map(([href, label]) => (
+              <li key={href}><Link href={href} aria-current={path === href ? 'page' : undefined} className="inline-flex min-h-11 items-center hover:text-brand aria-[current=page]:font-semibold aria-[current=page]:text-brand">{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    )
+  }
   return (
     <>
       <p className="bg-highlight px-4 py-2 text-center text-sm text-on-brand">

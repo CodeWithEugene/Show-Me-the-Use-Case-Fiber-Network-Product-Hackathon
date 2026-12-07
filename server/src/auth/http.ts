@@ -8,8 +8,19 @@ export const SESSION_COOKIE = '__Secure-dakika_session'
 
 declare module 'fastify' { interface FastifyRequest { user?: User | null } }
 
+export const DEMO_SESSION_HEADER = 'x-dakika-demo-session'
+
+/** The side by side demo holds one session per frame, so it cannot use the shared cookie. Demo accounts only. */
+export async function demoFrameUser(token: string | undefined): Promise<User | null> {
+  if (!token || !config().DEMO_MODE_ENABLED) return null
+  const u = await userForToken(token)
+  return u?.isDemo ? u : null
+}
+
 export async function currentUser(req: FastifyRequest): Promise<User | null> {
   if (req.user !== undefined) return req.user
+  const frame = req.headers[DEMO_SESSION_HEADER]
+  if (typeof frame === 'string') { req.user = await demoFrameUser(frame); return req.user }
   const token = req.cookies[SESSION_COOKIE]
   req.user = token ? await userForToken(token) : null
   return req.user

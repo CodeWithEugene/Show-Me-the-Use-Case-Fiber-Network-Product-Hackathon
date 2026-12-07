@@ -110,6 +110,12 @@ export function parseConfig(env: Record<string, string | undefined>): { config?:
   if (hosted && c.NODE_PROVIDER === 'forge') problems.push('config: NODE_PROVIDER forge is local only')
   if (hosted && /^change-?me/i.test(c.SESSION_SECRET + c.APP_ENCRYPTION_KEY)) problems.push('config: SESSION_SECRET placeholder')
   if (c.DEMO_MODE_ENABLED && !c.DEMO_SIGNIN_CODE && c.DAKIKA_ENV !== 'test') problems.push('config: DEMO_SIGNIN_CODE required when DEMO_MODE_ENABLED')
+  // Fiber's fee limit is per thousand. Below the hub fee every payment fails to route.
+  if (c.STUDENT_MAX_FEE_RATE * 1000 < c.HUB_FEE_PPM) problems.push('config: STUDENT_MAX_FEE_RATE must cover HUB_FEE_PPM')
+  if (c.HOLD_FINAL_EXPIRY_MS < 57_600_000) problems.push('config: HOLD_FINAL_EXPIRY_MS is below the 16 hour Fiber minimum')
+  // A held deposit must be decided before its hold expires, or the channel can be forced on chain.
+  const holdNeededMs = (c.BOOKING_MAX_LEAD_HOURS * 60 + Math.max(...c.BOOKING_DURATIONS_MINUTES) + c.HOLD_SAFETY_RELEASE_MINUTES) * 60_000
+  if (holdNeededMs > c.HOLD_FINAL_EXPIRY_MS) problems.push('config: booking lead, longest session and safety release do not fit inside HOLD_FINAL_EXPIRY_MS')
   if (c.TICK_RETRY_DELAYS_SECONDS.some((n) => !Number.isInteger(n) || n <= 0)) problems.push('config: TICK_RETRY_DELAYS_SECONDS must be positive integers')
   return problems.length ? { problems } : { config: Object.freeze(c), problems }
 }

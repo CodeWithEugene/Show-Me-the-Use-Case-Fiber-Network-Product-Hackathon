@@ -56,7 +56,7 @@ function Live({ id }: { id: string }) {
   const student = v.role === 'student'
   const other = student ? v.tutor : v.student
   const so = v.student_only
-  const inDeposit = v.deposit && v.deposit.state === 'held' && v.running_minutes <= v.deposit.minutes
+  const inDeposit = v.deposit && (v.deposit.state === 'held' || v.deposit.state === 'settling') && v.running_minutes <= v.deposit.covers_minutes
 
   return (
     <main className="mx-auto w-full max-w-[var(--container-content)] px-4 py-6">
@@ -136,7 +136,7 @@ function Live({ id }: { id: string }) {
               {plural(v.minutes_paid + (v.deposit?.state === 'settled' ? v.deposit.minutes : 0), 'minute')} paid
               {student && so?.cap_amount ? ` of your ${fmt(so.cap_amount)} limit` : ''}
             </p>
-            {inDeposit && <p className="mt-1">Covered by deposit. {v.running_minutes} of {v.deposit!.minutes} minutes.</p>}
+            {inDeposit && <p className="mt-1">Covered by deposit. {v.running_minutes} of {v.deposit!.covers_minutes} minutes.</p>}
             {v.state === 'running' && v.next_boundary_at && <NextPayment at={v.next_boundary_at} />}
             {retrying && v.state === 'running' && <p className="mt-2 text-paused">Retrying this minute's payment (attempt {retrying + 1}).</p>}
             {student && warning && v.state === 'running' && (

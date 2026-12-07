@@ -7,8 +7,10 @@ import * as d from './service.ts'
 export async function demoRoutes(app: FastifyInstance): Promise<void> {
   const r = app.withTypeProvider<ZodTypeProvider>()
   r.get('/app/demo/accounts', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (_req, reply) => { reply.header('cache-control', 'no-store'); return d.demoAccounts() })
-  r.post('/app/demo/signin', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } }, schema: { body: z.object({ pair: z.number().int(), role: z.enum(['tutor', 'student']) }).strict() } }, async (req, reply) => {
+  r.post('/app/demo/signin', { config: { rateLimit: { max: 40, timeWindow: '1 minute' } }, schema: { body: z.object({ pair: z.number().int(), role: z.enum(['tutor', 'student']), frame: z.boolean().optional() }).strict() } }, async (req, reply) => {
     const res = await d.demoSignin(req.body.pair, req.body.role, req.id)
+    // frame: the side by side demo keeps the session in the frame, not in the browser's cookie.
+    if (req.body.frame) return { ...res.body, demo_session: res.session.token }
     setSessionCookie(reply, res.session.token, null)
     return res.body
   })

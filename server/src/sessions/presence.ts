@@ -7,7 +7,7 @@ import { db } from '../db/client.ts'
 import { sessions, presenceEvents } from './schema.ts'
 import { config } from '../config.ts'
 import { isAllowedOrigin } from '../platform/origin.ts'
-import { SESSION_COOKIE } from '../auth/http.ts'
+import { SESSION_COOKIE, demoFrameUser } from '../auth/http.ts'
 import { userForToken } from '../auth/service.ts'
 import { newId } from '../shared/ids.ts'
 import { log } from '../platform/logger.ts'
@@ -92,8 +92,10 @@ export async function presenceRoutes(app: FastifyInstance): Promise<void> {
     const buffer = (raw: Buffer, bin: boolean) => early.push([raw, bin])
     ws.on('message', buffer)
     if (!isAllowedOrigin(req.headers.origin)) return ws.close(4403, 'origin_not_allowed')
+    // Browsers cannot set headers on a WebSocket, so a demo frame offers its session as a subprotocol.
+    const offered = String(req.headers['sec-websocket-protocol'] ?? '').split(',').map((x) => x.trim()).find((x) => x.startsWith('dakika.demo.'))
     const token = req.cookies[SESSION_COOKIE]
-    const user = token ? await userForToken(token) : null
+    const user = offered ? await demoFrameUser(offered.slice('dakika.demo.'.length)) : token ? await userForToken(token) : null
     if (!user) return ws.close(4401, 'signed_out')
     const [s] = await db().select({ id: sessions.id, tutorId: sessions.tutorId, studentId: sessions.studentId, state: sessions.state, finalizedAt: sessions.finalizedAt }).from(sessions).where(eq(sessions.id, req.params.id))
     if (!s) return ws.close(4404, 'not_found')

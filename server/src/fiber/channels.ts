@@ -27,6 +27,9 @@ async function run<T>(fn: () => Promise<T>): Promise<T> {
 export const listChannels = (a: AccountInfo, peerPubkey?: string) =>
   run(() => rpcCall(nodeOf(a), 'list_channels', [peerPubkey ? { pubkey: peerPubkey } : {}], z.object({ channels: z.array(channelShape) }))).then((r) => r.channels)
 
+export const listPeers = (a: AccountInfo) =>
+  run(() => rpcCall(nodeOf(a), 'list_peers', [], z.object({ peers: z.array(z.object({ pubkey: z.string() }).passthrough()) }))).then((r) => r.peers.map((p) => p.pubkey))
+
 export const connectPeer = (a: AccountInfo, address: string) =>
   run(() => rpcCall(nodeOf(a), 'connect_peer', [{ address }], z.unknown()))
 

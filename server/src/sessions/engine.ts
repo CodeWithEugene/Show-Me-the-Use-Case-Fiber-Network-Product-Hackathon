@@ -219,6 +219,8 @@ export async function finalize(id: string): Promise<void> {
   try {
     clearBoundary(id)
     await inflightFor(id)
+    // The minute 10 settle may be running. Let it finish so the early end path sees the real deposit state.
+    await (await import('./deposit.ts')).settlingFor(id)
     const [pre] = await db().select().from(sessions).where(eq(sessions.id, id))
     if (pre?.bookingId && pre.depositState !== 'settled' && pre.depositState !== 'released') {
       const { endBookedEarly } = await import('./deposit.ts')

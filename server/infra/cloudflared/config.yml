@@ -1,0 +1,8 @@
+# Publishes only the API. Fiber node RPC and Postgres stay on 127.0.0.1 and are never routed.
+# Run: cloudflared tunnel --config server/infra/cloudflared/config.yml run dakika
+tunnel: 65eb236f-dc3c-4f55-864a-40c6961cb06b
+credentials-file: ~/.cloudflared/65eb236f-dc3c-4f55-864a-40c6961cb06b.json
+ingress:
+  - hostname: dakika-api.codewitheugene.top
+    service: http://localhost:8080
+  - service: http_status:404

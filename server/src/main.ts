@@ -18,6 +18,11 @@ setExpectedVersion(c.FIBER_VERSION)
 const db = connect(c.DATABASE_URL)
 await runMigrations(db)
 const leader = await acquireLeadership(c.DATABASE_URL)
+if (!leader) {
+  // Without the lock no timer runs, so sessions would never pause and deposits would never resolve. Refuse to serve.
+  console.error('another dakika api holds the leader lock, exiting')
+  process.exit(1)
+}
 const app = await buildApp()
 await startModules({ leader })
 startDispatcher()

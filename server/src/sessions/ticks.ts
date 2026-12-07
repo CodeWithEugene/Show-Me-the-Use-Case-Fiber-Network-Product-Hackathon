@@ -51,10 +51,12 @@ async function ladder(first: Tick): Promise<void> {
     }
     const [t] = await db().select().from(ticks).where(eq(ticks.id, first.id))
     if (!t || t.status === 'paid' || t.status === 'failed') return
-    const o = await attempt(t, !freshUsed).catch((e): Outcome => {
+    let o = await attempt(t, !freshUsed).catch((e): Outcome => {
       log().warn({ tick_id: t.id, failure: e instanceof GatewayError ? e.code : 'unknown', detail: e instanceof Error ? e.message : String(e) }, 'tick attempt threw')
       return { kind: 'failed', code: e instanceof GatewayError ? e.code : 'unknown', retry: true }
     })
+    // Fiber reports an empty payer as "no route". Check the balance so the student sees "Add money", not a routing error.
+    if (o.kind === 'failed' && o.code === 'route_not_found' && (await payerIsShort(t))) o = { kind: 'failed', code: 'insufficient_balance', retry: false }
     if (o.kind === 'failed') log().warn({ tick_id: t.id, attempt: i + 1, failure: o.code }, 'tick attempt failed')
     if (o.kind === 'failed' && o.code === 'route_not_found') await resyncPayer(t.sessionId)
     if (o.kind === 'failed' && o.code === 'invoice_expired_or_unknown') freshUsed = true
@@ -76,6 +78,13 @@ async function ladder(first: Tick): Promise<void> {
   }
 }
 
+async function payerIsShort(t: Tick): Promise<boolean> {
+  const [s] = await db().select({ studentId: sessions.studentId, expectedFee: sessions.expectedFee }).from(sessions).where(eq(sessions.id, t.sessionId))
+  if (!s) return false
+  const payer = await getPayerStatus(s.studentId).catch(() => null)
+  return !!payer && payer.reason !== 'unreachable' && payer.available < t.amount + s.expectedFee
+}
+
 /** A stale payer graph finds no route; reconnecting to the hub lets the next retry succeed. */
 async function resyncPayer(sessionId: string): Promise<void> {
   const [s] = await db().select({ studentId: sessions.studentId }).from(sessions).where(eq(sessions.id, sessionId))
@@ -92,9 +101,13 @@ async function attempt(t: Tick, allowFresh: boolean): Promise<Outcome> {
   // Reuse the open request; a fresh one only when the old one expired or was withdrawn unpaid (FR-050, FR-051).
   let address = t.invoiceAddress, hash = t.paymentHash as Hex32 | null
   if (address && hash) {
-    const st = await gateway.invoiceStatus(tutor.id, hash).catch(() => 'Expired' as const)
+    // A lookup error throws and the ladder retries. It is never read as "expired", which would pay the minute twice.
+    const st = await gateway.invoiceStatus(tutor.id, hash)
     if (st === 'Paid') return { kind: 'paid', ...(await gateway.paymentStatus(student.id, hash)), hash }
     if (st !== 'Open') {
+      // The old payment may still land. Only replace the request once the payer node says it failed or never existed.
+      const old = await gateway.findPayment(student.id, hash)
+      if (old && old.status !== 'Failed') return { kind: 'stuck', hash }
       if (!allowFresh) return { kind: 'failed', code: 'invoice_expired_or_unknown', retry: false }
       await db().update(ticks).set({ supersededPaymentHashes: sql`array_append(${ticks.supersededPaymentHashes}, ${hash})`, invoiceAddress: null, paymentHash: null }).where(eq(ticks.id, t.id))
       address = null; hash = null

@@ -34,6 +34,8 @@ for (let n = 1; n <= c.DEMO_PAIRS; n++) {
   const claimed = await waitFor(`pair ${n} payment accounts (add pool nodes with pnpm pool:register)`, async () => (await accountRow(tutor))?.status === 'ready' && (await accountRow(student))?.status === 'ready', 60)
   if (!claimed) { allOk = false; continue }
   await activateTutor(tutor)
+  // One channel open at a time: the hub's on chain change is unusable until the previous funding transaction is in a block.
+  await waitFor(`pair ${n} tutor ready`, async () => (await getReadiness(tutor)).accepting)
   const target = ckb(c.DEMO_STUDENT_BALANCE_CKB)
   const bal = await getBalance(student, true)
   if (bal.available < target / 2n) await startTopup(student, target - bal.available > ckb(c.MIN_CHANNEL_CKB) ? target - bal.available : ckb(c.MIN_CHANNEL_CKB), `demo-provision-${n}-${Date.now()}`, true, true)

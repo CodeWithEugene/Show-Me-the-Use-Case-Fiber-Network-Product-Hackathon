@@ -41,7 +41,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(helmet, { contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'same-site' } })
   await app.register(cors, {
     // /v1 never sends CORS headers (DR-052). The App and Ops APIs allow the app origins with cookies.
-    delegator: (req, cb) => cb(null, (req.url ?? '').startsWith('/v1') ? { origin: false } : { origin: c.APP_ORIGINS, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], exposedHeaders: ['x-request-id', 'retry-after'] }),
+    delegator: (req, cb) => cb(null, (req.url ?? '').startsWith('/v1') ? { origin: false } : { origin: c.APP_ORIGINS, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['content-type', 'idempotency-key', 'x-dakika-demo-session'], exposedHeaders: ['x-request-id', 'retry-after'] }),
   })
   await app.register(rateLimit, { global: false })
   await app.register(websocket, { options: { maxPayload: 1024 } })

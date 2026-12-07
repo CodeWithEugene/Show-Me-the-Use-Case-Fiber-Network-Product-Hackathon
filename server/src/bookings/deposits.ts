@@ -106,7 +106,16 @@ export async function decide(tx: Tx, bookingId: string, action: 'settle' | 'rele
 }
 
 /** Step 4: make the node match the decision. Returns the final deposit, or throws after the attempts. */
-export async function complete(depositId: string, attempts = 3): Promise<Deposit> {
+const completing = new Map<string, Promise<Deposit>>()
+export function complete(depositId: string, attempts = 3): Promise<Deposit> {
+  const running = completing.get(depositId)
+  if (running) return running
+  const p = completeWithRetries(depositId, attempts).finally(() => completing.delete(depositId))
+  completing.set(depositId, p)
+  return p
+}
+
+async function completeWithRetries(depositId: string, attempts: number): Promise<Deposit> {
   const c = config()
   const delays = [0, ...c.TICK_RETRY_DELAYS_SECONDS].slice(0, attempts + 1)
   let lastErr: unknown

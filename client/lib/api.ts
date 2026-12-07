@@ -1,6 +1,12 @@
 // Typed fetch for the App API. Cookies ride along, errors arrive as the shared envelope.
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
-export const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:8080'
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api'
+/** WebSockets cannot pass through a hosted rewrite, so production sets NEXT_PUBLIC_WS_URL to the API host. */
+export const wsUrl = (): string => process.env.NEXT_PUBLIC_WS_URL ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api`
+
+/** Set only inside a frame of the side by side demo. window.name belongs to the frame and survives reloads. */
+const FRAME = 'dakika-demo:'
+export const frameSession = (): string | null => (typeof window !== 'undefined' && window.name.startsWith(FRAME) ? window.name.slice(FRAME.length) : null)
+export const setFrameSession = (token: string): void => { window.name = FRAME + token }
 
 export class ApiError extends Error {
   status: number
@@ -18,6 +24,8 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   const headers: Record<string, string> = {}
   if (opts.body !== undefined) headers['content-type'] = 'application/json'
   if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey
+  const frame = frameSession()
+  if (frame) headers['x-dakika-demo-session'] = frame
   let res: Response
   try {
     res = await fetch(API_URL + path, { method: opts.method ?? (opts.body === undefined ? 'GET' : 'POST'), headers, credentials: 'include', body: opts.body === undefined ? undefined : JSON.stringify(opts.body) })

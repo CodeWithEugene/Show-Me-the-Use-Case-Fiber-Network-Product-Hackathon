@@ -16,3 +16,4 @@ test-results/
 .env.*.local
 /srv/
 server/tmp/
+.fiber/

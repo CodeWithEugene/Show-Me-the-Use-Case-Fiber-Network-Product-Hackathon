@@ -51,7 +51,9 @@ export async function getBalance(userId: string, fresh = false): Promise<Balance
     const info = (await accountInfo(row.id))!
     const chans = (await listChannels(info, hub.pubkey)).filter((c) => c.state.state_name === 'ChannelReady')
     const value: Balance = {
-      available: chans.reduce((a, c) => a + c.local_balance, 0n),
+      // Fiber keeps an in flight payment (a held deposit) inside local_balance and also reports it as
+      // offered_tlc_balance, so spendable is the difference. Measured on fnn 0.10.1 testnet, 7 Dec.
+      available: chans.reduce((a, c) => a + (c.local_balance > c.offered_tlc_balance ? c.local_balance - c.offered_tlc_balance : 0n), 0n),
       held: chans.reduce((a, c) => a + c.offered_tlc_balance, 0n),
       inbound: chans.reduce((a, c) => a + c.remote_balance, 0n),
       readyChannels: chans.length, currency: 'CKB', asOf: new Date(), live: true,

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { post, type ApiError } from '@/lib/api'
 import { useApi } from '@/lib/use-api'
 import { useApp } from '@/lib/app-context'
-import { Banner, Button, Card, ErrorText, Loading, Money, Page } from '@/components/ui'
+import { Banner, Button, Card, ErrorText, LinkButton, Loading, Money, Page } from '@/components/ui'
 
 interface Pair { pair: number; tutor: { display_name: string; email: string; subject: string; rate: { amount: string } }; student: { display_name: string; email: string }; available: boolean; suggested: boolean }
 interface Accounts { pairs: Pair[]; signin_code: string; tick_seconds: number }
@@ -34,6 +34,10 @@ export default function DemoPage() {
       {data && (
         <>
           <Banner>Demo speed: one billed minute every {data.tick_seconds} seconds, so you can see payments arrive quickly.</Banner>
+          <Card>
+            <p>The quickest way to see it is both people side by side in one window.</p>
+            <LinkButton href="/demo/live" className="mt-3">Open the side by side demo</LinkButton>
+          </Card>
           {me && (
             <Banner tone="paused">
               This window is signed in as <strong>{me.display_name}</strong>. Open the other person in a private window or another device.

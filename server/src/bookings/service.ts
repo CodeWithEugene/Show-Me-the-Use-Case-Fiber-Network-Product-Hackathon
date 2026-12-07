@@ -238,13 +238,18 @@ export async function settleDepositForSession(bookingId: string, sessionId: stri
   return { state: 'settled', paidAt: done.completedAt!, fee: done.fee ?? 0n, paymentHash: done.paymentHash }
 }
 
-export async function releaseDepositForSession(bookingId: string, sessionId: string, reason: 'ended_early' | 'not_started'): Promise<{ state: 'releasing' | 'released' }> {
+export async function releaseDepositForSession(bookingId: string, sessionId: string, reason: 'ended_early' | 'not_started'): Promise<{ state: 'held' | 'settling' | 'settled' | 'releasing' | 'released' }> {
   const d = await db().transaction(async (tx) => {
     const [b] = await tx.select().from(bookings).where(eq(bookings.id, bookingId))
     if (b?.sessionId !== sessionId) return null
     return decide(tx, bookingId, 'release', reason, reason === 'ended_early' ? 'completed' : 'missed')
   })
-  if (!d) return { state: 'released' }
+  if (!d) {
+    // Refused: the deposit was already decided the other way (or the booking belongs to another session). Report what is true.
+    const [cur] = await db().select({ status: deposits.status }).from(deposits).where(eq(deposits.bookingId, bookingId))
+    const s = cur?.status
+    return { state: s === 'held' || s === 'settling' || s === 'settled' || s === 'releasing' ? s : 'released' }
+  }
   completeInBackground(d.id)
   return { state: d.status === 'released' ? 'released' : 'releasing' }
 }

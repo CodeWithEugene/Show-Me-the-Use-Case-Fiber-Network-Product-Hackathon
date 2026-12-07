@@ -6,7 +6,7 @@ Dakika lets independent tutors in Kenya get paid by the minute, live, by student
 
 Built for the **Show Me the Use Case, Fiber Network Product Hackathon** (4 to 18 December 2026), organised by Nervos Community Catalyst.
 
-> **Status.** In development during the hackathon. This README describes the product we are building and will gain a full evidence block (live app, video, payment references) before submission on 18 December 2026.
+> **Status.** The full money loop runs on the public Fiber testnet. The numbers below were measured on real nodes, not simulated.
 
 ---
 
@@ -14,12 +14,30 @@ Built for the **Show Me the Use Case, Fiber Network Product Hackathon** (4 to 18
 
 | Item | Link |
 |---|---|
-| Live app | _coming soon_ |
+| Live app | https://dakika.codewitheugene.top, and both sides of a lesson in one window at https://dakika.codewitheugene.top/demo/live |
 | Demo video | _coming soon_ |
-| Health endpoint | _coming soon_ |
+| Health endpoint | https://dakika-api.codewitheugene.top/health |
 | What is real in this demo | [docs/5. solution/08-real-vs-mocked-and-assumptions.md](docs/5.%20solution/08-real-vs-mocked-and-assumptions.md) |
 | Network | Fiber testnet on CKB testnet, fnn 0.10.1 on every node |
-| Example payment references | _added after the pilot_ |
+| Try it locally | [Run it yourself](#run-it-yourself), about ten minutes including the faucet |
+
+### Measured on the Fiber testnet (7 December 2026)
+
+Five fnn 0.10.1 nodes (one hub, two tutors, two students), each funded from the public faucet, connected to the public testnet.
+
+| What | Result |
+|---|---|
+| First payment, student to hub to tutor, 25 CKB | `Success` on the payer and `Paid` on the tutor in 109 ms |
+| Hub fee on that payment | 0.625 CKB, exactly 2.5 percent, collected as the hub's routing fee |
+| Hold invoice deposit, 250 CKB, then cancelled | `Received` in 205 ms, cancelled and back with the student in 203 ms |
+| Hold invoice deposit, 250 CKB, then settled | `Paid` to the tutor 206 ms after `settle_invoice` |
+| First lesson in the app, demo speed | 8 of 8 minutes paid first time, median 0.68 s from the end of a minute to the tutor's node saying `Paid` |
+| Booked lesson, 250 CKB deposit held at booking | Covered minutes 1 to 10, settled to the tutor at minute 10, per minute payments from minute 11, booking marked completed (`pnpm smoke booked`, 312 s at demo speed) |
+| Tutor never joins a booked lesson | After the grace period the held deposit went back to the student by `cancel_invoice`, booking marked tutor no-show (`pnpm smoke tutor-no-show`) |
+| Connection dropped mid lesson | Paused within one heartbeat window, no minute paid while away, resumed on its own when both were back |
+| Hub to tutor channel open | About 80 seconds from request to ready |
+
+Reproduce the raw Fiber steps with `server/infra/fiber/pay.mjs` and `server/infra/fiber/hold.mjs`, and the whole product with `pnpm --dir server smoke`.
 
 ---
 
@@ -57,7 +75,7 @@ A lesson paid by the minute is 60 payments an hour. That is impossible on cards 
 | Fiber capability | How Dakika uses it |
 |---|---|
 | Off chain payments in seconds at near zero cost | One payment per minute of a live session |
-| Settled payments are final | Each paid minute belongs to the tutor and cannot be reversed |
+| Settled payments are final | A paid minute cannot be pulled back by the student. In this build Dakika also runs the tutor's node, so the tutor is trusting Dakika, not the student |
 | Hold invoices | No-show deposits, settled or cancelled on a condition |
 | Multi hop routing | Student node to Dakika hub to tutor node, no direct channels between users |
 | Channel liquidity | The hub opens a channel toward each tutor so they can receive from the first minute |
@@ -116,20 +134,67 @@ Our production design moves keys to the user's device using the official Fiber h
 4. Follow the build order in `specs/README.md` and the day plan in [`docs/7. build-steps/03-day-by-day-plan.md`](docs/7.%20build-steps/03-day-by-day-plan.md). For each feature run `/speckit-implement` against its `tasks.md`, then `/speckit-converge` before the feature freeze.
 5. Check the pending owner decisions at the end of `specs/decisions.md` before anything public facing ships.
 
-## Getting started
+## Run it yourself
 
-The application code is being built during the hackathon. Setup and layout are specified in [client/README.md](client/README.md) and [server/README.md](server/README.md).
+You need Node.js 26, pnpm, Docker (for Postgres) and the official `fnn` 0.10.1 binary. Everything runs against the public Fiber testnet, so there is no local chain.
 
-* Environment, Fiber hub and node setup in [docs/7. build-steps/01-environment-setup.md](docs/7.%20build-steps/01-environment-setup.md)
-* Repository layout and conventions in [docs/7. build-steps/02-repository-structure.md](docs/7.%20build-steps/02-repository-structure.md)
-
-Prerequisites are Node.js 26.14.0, pnpm 12, Docker, and [fiber-forge](https://github.com/truthixify/fiber-forge) for a local CKB plus Fiber network.
+1. Put fnn in place. Download `fnn_v0.10.1-<your platform>-portable.tar.gz` from the [Fiber v0.10.1 release](https://github.com/nervosnetwork/fiber/releases/tag/v0.10.1) and unpack it into `.fiber/bin` at the repository root.
+2. Start five nodes (hub on RPC port 8300, users on 8301 to 8304, all on 127.0.0.1 only) and print their funding addresses.
 
 ```bash
-npx @truthixify/fiber-forge up trio
+server/infra/fiber/nodes.sh up 4
 ```
 
-Run and deploy instructions will be added here as the code lands.
+```bash
+node server/infra/fiber/wallets.mjs
+```
+
+3. Fund them from the [CKB testnet faucet](https://faucet.nervos.org), about 100,000 CKB for the hub (node0) and 10,000 CKB for each of the others. Run `wallets.mjs` again until the balances show.
+4. Start the database and the API, then register the nodes and build the two demo pairs (this opens real channels and takes a few minutes).
+
+```bash
+pnpm install
+```
+
+```bash
+cp server/.env.example server/.env
+```
+
+Fill `SESSION_SECRET` and `APP_ENCRYPTION_KEY` in `server/.env` with the output of `openssl rand -hex 32`, then run each of these.
+
+```bash
+pnpm --dir server db:up
+```
+
+```bash
+pnpm --dir server db:migrate
+```
+
+```bash
+pnpm --dir server dev
+```
+
+```bash
+pnpm --dir server pool:register
+```
+
+```bash
+pnpm --dir server demo:provision
+```
+
+5. Start the web app and open http://localhost:3000/demo/live to see tutor and student side by side.
+
+```bash
+pnpm --dir client dev
+```
+
+6. Check the whole product end to end (a walk in lesson with a dropped connection, a booked lesson with a held deposit, and a tutor who never shows).
+
+```bash
+pnpm --dir server smoke all 2
+```
+
+Tests run with `pnpm --dir server test` (unit) and `pnpm --dir server test:db` (money paths against a real Postgres and a fake Fiber gateway).
 
 ## Documentation
 

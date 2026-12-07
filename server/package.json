@@ -22,7 +22,7 @@
     "pool:register": "node --env-file-if-exists=.env scripts/register-pool-node.ts",
     "demo:provision": "node --env-file-if-exists=.env scripts/demo-provision.ts",
     "env:check": "node scripts/env-check.ts",
-    "smoke": "node scripts/smoke.ts",
+    "smoke": "node --env-file-if-exists=.env scripts/smoke.ts",
     "forge:mine": "node --env-file-if-exists=.env scripts/forge-miner.ts"
   },
   "dependencies": {

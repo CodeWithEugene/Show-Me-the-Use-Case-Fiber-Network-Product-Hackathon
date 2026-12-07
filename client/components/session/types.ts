@@ -4,7 +4,7 @@ export interface SessionView {
   pause_reason: string | null; preflight_failure: string | null; end_reason: string | null; version: number
   tutor: { display_name: string; present: boolean }; student: { display_name: string; present: boolean }
   rate_per_minute: string; tick_seconds: number; demo_speed: boolean; demo: boolean; phone_hint: boolean; call_mode: string
-  deposit: { state: string; minutes: number; amount: string } | null
+  deposit: { state: string; minutes: number; covers_minutes: number; amount: string } | null
   running_minutes: number; minutes_paid: number; total_paid: string; next_boundary_at: string | null
   in_progress_tick: { seq: number; status: string; attempt: number } | null; recent_ticks: Tick[]
   student_only: { cap_amount: string | null; total_spent: string; total_fees: string; expected_fee: string; minutes_left: number | null; minutes_left_limited_by: string | null; default_cap: string; min_cap: string; balance: string } | null

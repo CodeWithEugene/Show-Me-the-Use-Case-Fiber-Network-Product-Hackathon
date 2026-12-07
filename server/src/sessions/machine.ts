@@ -49,7 +49,7 @@ export function transition(s: Snapshot, e: Event): Next | null {
       if (e.type === 'presence_restored' && (r === 'presence_lost' || r === 'service_interrupted')) return toPreflight
       if (e.type === 'cap_raised' && r === 'cap_reached') return toPreflight
       if (e.type === 'balance_restored' && r === 'low_balance') return toPreflight
-      if (e.type === 'resume_requested' && (r === 'payment_failed' || r === 'preflight_failed' || r === 'operator')) return toPreflight
+      if (e.type === 'resume_requested' && (r === 'payment_failed' || r === 'preflight_failed' || r === 'operator' || r === 'service_interrupted')) return toPreflight
       if (e.type === 'cap_declined' && r === 'cap_reached') return ended('cap_declined')
       if (e.type === 'abandon_due') return ended('abandoned')
       return null

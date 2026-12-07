@@ -171,10 +171,11 @@ export const gateway = {
       const fee = guard.expectedFee ?? (guard.expectedAmount * BigInt(config().STUDENT_MAX_FEE_RATE)) / 1000n
       if (guard.expectedAmount + fee > guard.remainingCap) return refuse(payer, 'over_cap', kind)
     }
-    // Idempotency. A payment that already exists for this hash is returned, never sent twice.
-    const existing = await gateway.paymentStatus(payerId, inv.paymentHash).catch(() => null)
-    if (existing && existing.status !== 'Failed') return { paymentHash: inv.paymentHash, status: existing.status, fee: existing.fee, reused: true }
     return serial(payer.nodeRef, async () => {
+      // Idempotency, inside the per node queue. A payment that already exists for this hash is returned, never sent twice.
+      // Only "not found" counts as absent; any other lookup error stops the send.
+      const existing = await gateway.findPayment(payerId, inv.paymentHash)
+      if (existing && existing.status !== 'Failed') return { paymentHash: inv.paymentHash, status: existing.status, fee: existing.fee, reused: true }
       if (guard.precondition) {
         try { await guard.precondition() } catch { return refuse(payer, 'precondition_failed', kind) }
       }
@@ -188,6 +189,16 @@ export const gateway = {
     const a = await account(payerId)
     const r = await call(a, 'get_payment', { payment_hash: paymentHash }, paymentShape)
     return { status: r.status, fee: r.fee, failedError: r.status === 'Failed' ? classifyFailure(r.failed_error) : undefined, failedText: r.failed_error ?? undefined }
+  },
+
+  /** Like paymentStatus, but null when the node has never seen the payment. Any other error is thrown. */
+  async findPayment(payerId: string, paymentHash: Hex32) {
+    try {
+      return await gateway.paymentStatus(payerId, paymentHash)
+    } catch (e) {
+      if (e instanceof GatewayError && /not found/i.test(e.detail ?? '')) return null
+      throw e
+    }
   },
 
   async invoiceStatus(payeeId: string, paymentHash: Hex32): Promise<InvoiceStatus> {

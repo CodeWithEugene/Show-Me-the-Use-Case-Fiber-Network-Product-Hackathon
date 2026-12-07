@@ -10,12 +10,22 @@ import { publish } from '../events/bus.ts'
 import { enqueue, registerJob } from '../platform/jobs.ts'
 import { audit } from '../ops/audit.ts'
 import { log } from '../platform/logger.ts'
-import { accountInfo, hubAccount, listChannels, openChannel, updateChannelFee, gateway, GatewayError, type Hex32 } from '../fiber/index.ts'
+import { accountInfo, hubAccount, listChannels, listPeers, openChannel, connectPeer, updateChannelFee, gateway, GatewayError, type AccountInfo, type Hex32 } from '../fiber/index.ts'
 import { accountRow, getBalance, setReadiness, invalidateBalance } from './service.ts'
 import { ckb, demoRates } from './rates.ts'
 
 const STEP_SECONDS = 3
 const MIN = 60_000
+
+/** A channel can only be opened with a connected peer. Connecting twice is harmless. */
+async function connectToHub(node: AccountInfo, hub: AccountInfo): Promise<void> {
+  const [row] = await db().select({ address: paymentAccounts.p2pAddress }).from(paymentAccounts).where(eq(paymentAccounts.id, hub.id))
+  if (!row?.address) return
+  if ((await listPeers(node).catch((): string[] => [])).includes(hub.pubkey)) return
+  await connectPeer(node, row.address).catch((e) => log().debug({ err: e, account_id: node.id }, 'connect to hub'))
+  // Fiber refuses open_channel until the peers have exchanged Init, which takes a moment after connecting.
+  await new Promise((r) => setTimeout(r, 1500))
+}
 
 // ---------- Tutor activation (F03) ----------
 
@@ -67,6 +77,7 @@ export async function activationStep(accountId: string): Promise<'ready' | 'wait
     return 'ready'
   }
   if (!opening.length) {
+    await connectToHub(tutor, hub)
     const temp = await openChannel(hub, { pubkey: tutor.pubkey, fundingAmount: target, isPublic: true, feePpm: c.HUB_FEE_PPM })
     await db().insert(channels).values({ accountId, purpose: 'tutor_inbound', counterpartyPubkey: hub.pubkey, temporaryChannelId: temp, funder: 'hub', fundingAmount: target, isPublic: true, feePpm: c.HUB_FEE_PPM, state: 'NegotiatingFunding' })
     await db().update(paymentAccounts).set({ activationStep: 'channel' }).where(eq(paymentAccounts.id, accountId))
@@ -128,9 +139,9 @@ export async function topupStep(id: string): Promise<void> {
   if (Date.now() - ev.createdAt.getTime() > 10 * MIN) return fail('timeout')
 
   if (ev.stage === 'sending' || ev.stage === 'confirming') {
-    // Testnet sends treasury CKB on chain first. Locally, fiber-forge's dev chain already funds every pool
-    // node, so there is nothing to send (shortcut: the CCC treasury transfer is needed before testnet pilots).
-    if (c.NODE_PROVIDER !== 'forge') return fail('treasury_failed')
+    // Mock top up: every pool node is prefunded on chain when it is registered (faucet on testnet, the dev chain
+    // on fiber-forge). The student's own node funds the channel, so the money in it is the student's, not the hub's.
+    await connectToHub(student, hub)
     const temp = await openChannel(student, { pubkey: hub.pubkey, fundingAmount: ev.amount + ckb(c.CHANNEL_RESERVE_CKB), isPublic: false })
       .catch(async (e) => { log().warn({ err: e, id }, 'top up channel open failed'); return null })
     if (!temp) return fail('channel_open_failed')

@@ -57,7 +57,7 @@ export async function sessionView(r: SessionRow, role: Role | 'operator') {
     id: r.id, room_id: r.roomId, booking_id: r.bookingId, role, state: r.state, pause_reason: r.pauseReason, preflight_failure: r.preflightFailure, end_reason: r.endReason,
     version: r.version, tutor: { id: r.tutorId, display_name: name(r.tutorId), present: p.tutor }, student: { id: r.studentId, display_name: name(r.studentId), present: p.student },
     rate_per_minute: r.ratePerMinute, tick_seconds: r.tickSeconds, demo_speed: r.demoSpeed, demo: r.demo, phone_hint: r.pauseDetail === 'backgrounded',
-    call_mode: room?.callMode ?? 'own_call', deposit: deposit ? { state: r.depositState, minutes: r.depositMinutes, amount: deposit.amount } : null,
+    call_mode: room?.callMode ?? 'own_call', deposit: deposit ? { state: r.depositState, minutes: r.depositMinutes, covers_minutes: config().DEPOSIT_MINUTES, amount: deposit.amount } : null,
     running_minutes: r.runningMinutes, minutes_paid: r.minutesPaid, total_paid: r.totalPaid, next_boundary_at: nextBoundaryAt(r.id),
     in_progress_tick: open ? { seq: open.seq, status: open.status, attempt: open.attempts } : null,
     recent_ticks: recent.map((t) => ({ id: t.id, seq: t.seq, kind: t.kind, minutes: t.minutes, amount: t.amount, paid_at: t.paidAt, payment_reference: t.paymentHash })),
@@ -158,7 +158,7 @@ export async function resumeSession(id: string, user: User) {
   const role = roleOf(r, user.id)
   if (r.state === 'preflight') return sessionView(r, role)
   if (r.state !== 'paused') throw new AppError('conflict', 'invalid_state')
-  if (!['payment_failed', 'preflight_failed', 'operator'].includes(r.pauseReason!)) throw new AppError('conflict', 'not_resumable')
+  if (!['payment_failed', 'preflight_failed', 'operator', 'service_interrupted'].includes(r.pauseReason!)) throw new AppError('conflict', 'not_resumable')
   const p = presentAt(id)
   if (!p.tutor) throw new AppError('conflict', 'tutor_not_present')
   if (!p.student) throw new AppError('conflict', 'student_not_present')
