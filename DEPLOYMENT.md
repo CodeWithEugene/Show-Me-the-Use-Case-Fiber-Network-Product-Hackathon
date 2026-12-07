@@ -59,8 +59,10 @@ server/infra/up.sh status
 After changing server code, restart only the API.
 
 ```bash
-kill $(cat server/tmp/api.pid) && server/infra/up.sh
+server/infra/up.sh restart-api
 ```
+
+It stops every running API process and waits for it to exit before starting the new one. A plain `kill` can leave the old process serving with the old settings.
 
 The API runs migrations on start. Logs are in `server/tmp/api.log`, `server/tmp/tunnel.log` and `.fiber/node<N>/fnn.log`.
 
@@ -73,7 +75,8 @@ Sign in codes go out through Brevo's transactional API, the same provider and ve
 | `EMAIL_TRANSPORT` | `brevo` (or `file`, which writes emails to `server/tmp/mail` and sends nothing) |
 | `EMAIL_PROVIDER_API_KEY` | The Brevo API key. Secret, never commit it |
 | `EMAIL_FROM` | `Dakika <eugene@codewitheugene.top>`. Must be a verified sender or on a domain authenticated in Brevo |
-| `EMAIL_REPLY_TO` | Optional, defaults to `EMAIL_FROM` |
+| `EMAIL_FROM` note | Currently `Dakika <noreply@codewitheugene.top>`. The whole `codewitheugene.top` domain is authenticated in Brevo, so any address on it can send |
+| `EMAIL_REPLY_TO` | An inbox someone reads. `codewitheugene.top` has no MX record, so no address on it can receive mail, replies included |
 
 Restart the API after changing them. Demo accounts never receive email, they use the published demo code. Every send is recorded in the `email_messages` table, and a failure is logged as `email_send_failed` with Brevo's reason, for example an unverified sender.
 

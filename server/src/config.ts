@@ -48,7 +48,7 @@ const schema = z.object({
 
   // 010 notifications
   EMAIL_TRANSPORT: z.enum(['brevo', 'resend', 'file']).default('file'),
-  EMAIL_FROM: z.string().regex(/^[^<>]*<[^<>@\s]+@[^<>\s]+>$|^[^<>@\s]+@[^<>\s]+$/, 'must be an address or Name <address>').default('Dakika <eugene@codewitheugene.top>'),
+  EMAIL_FROM: z.string().regex(/^[^<>]*<[^<>@\s]+@[^<>\s]+>$|^[^<>@\s]+@[^<>\s]+$/, 'must be an address or Name <address>').default('Dakika <noreply@codewitheugene.top>'),
   EMAIL_PROVIDER_API_KEY: z.string().optional(),
   EMAIL_REPLY_TO: z.string().optional(),
   EMAIL_SENDING_ENABLED: bool(true),

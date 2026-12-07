@@ -1,6 +1,6 @@
 #!/bin/sh
 # Brings the whole Dakika backend up on this machine, safe to rerun: Fiber nodes, Postgres, API, tunnel.
-# Usage: server/infra/up.sh [status|down]. Logs go to server/tmp/. See DEPLOYMENT.md.
+# Usage: server/infra/up.sh [status|down|restart-api]. Logs go to server/tmp/. See DEPLOYMENT.md.
 set -eu
 SERVER="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$SERVER/tmp"; mkdir -p "$TMP"
@@ -17,6 +17,13 @@ up)
     nohup cloudflared tunnel --config "$SERVER/infra/cloudflared/config.yml" run "$TUNNEL_ID" > "$TMP/tunnel.log" 2>&1 & echo $! > "$TMP/tunnel.pid"; echo "tunnel started"; fi
   sleep 8
   "$0" status ;;
+restart-api)
+  # Stop every API process (not only the one in the pid file), wait until they exit, then start one.
+  for p in $(pgrep -f "node --env-file-if-exists=.env src/main.ts" || true); do kill "$p"; done
+  i=0; while pgrep -f "node --env-file-if-exists=.env src/main.ts" >/dev/null && [ $i -lt 40 ]; do sleep 1; i=$((i + 1)); done
+  pgrep -f "node --env-file-if-exists=.env src/main.ts" >/dev/null && { echo "old api did not stop"; exit 1; }
+  (cd "$SERVER" && nohup node --env-file-if-exists=.env src/main.ts >> "$TMP/api.log" 2>&1 & echo $! > "$TMP/api.pid")
+  sleep 6; printf 'api '; curl -s -m 5 localhost:8080/livez || printf 'DOWN'; echo ;;
 status)
   printf 'local api    '; curl -s -m 5 localhost:8080/livez || printf 'DOWN'; echo
   printf 'public api   '; curl -s -m 10 https://dakika-api.codewitheugene.top/livez || printf 'DOWN'; echo
