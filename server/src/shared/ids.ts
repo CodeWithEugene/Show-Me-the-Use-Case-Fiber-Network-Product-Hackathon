@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { AppError } from './errors.ts'
 
-// The master map prefix registry (specs/README.md), DR-001 and DR-004.
+// The master map prefix registry (docs/specs/README.md), DR-001 and DR-004.
 export const ID_PREFIXES = {
   usr: 'User', tut: 'Tutor profile', pac: 'Payment account', room: 'Room', ses: 'Session', tick: 'Tick',
   bkg: 'Booking', dep: 'Deposit', stm: 'Statement', ntf: 'Notification', key: 'API key record',

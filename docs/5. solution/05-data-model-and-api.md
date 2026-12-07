@@ -1,6 +1,6 @@
 # Data model and API
 
-> This was the first design sketch. The authoritative data models, contracts and API routes are now in each feature's `data-model.md` and `contracts/` under [`specs/`](../../specs/README.md), with cross feature rules in [`specs/decisions.md`](../../specs/decisions.md). Notably, ids are prefixed text (`ses_`, `usr_`), app routes live under `/app/*`, and the deposit's terminal states are `settled` and `released`.
+> This was the first design sketch. The authoritative data models, contracts and API routes are now in each feature's `data-model.md` and `contracts/` under [`specs/`](../specs/README.md), with cross feature rules in [`docs/specs/decisions.md`](../specs/decisions.md). Notably, ids are prefixed text (`ses_`, `usr_`), app routes live under `/app/*`, and the deposit's terminal states are `settled` and `released`.
 
 The shapes of the data (Postgres) and the interfaces between the web app, the API and the gateway. Names follow `00-glossary.md`. Amounts are integers in shannons. Times are UTC.
 

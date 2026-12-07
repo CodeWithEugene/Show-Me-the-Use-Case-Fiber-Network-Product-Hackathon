@@ -4,7 +4,7 @@ How to deploy, monitor and keep Dakika running through judging (January 2027).
 
 ## Current hosting (7 December)
 
-The step by step guide is [DEPLOYMENT.md](../../DEPLOYMENT.md) at the repository root. The table below is a summary.
+The step by step guide is [docs/deployment.md](../deployment.md) at the repository root. The table below is a summary.
 
 Until a VPS exists, the API, Postgres and the five Fiber nodes run on the founder's Mac and the web app runs on Vercel. Details and the reasons are in `10-build-log.md`.
 
@@ -64,5 +64,5 @@ Never redeploy the Fiber containers casually. Changing a node image or config ca
 * Continue work in a new repository (`dakika`) with a separate `next` deployment, because GitHub cannot fork a repository into the same account and a branch lock blocks new branches.
 * Keep the VPS, domain and hosting paid through at least February 2027.
 * Only fix outages on the submitted deployment, and record any such fix with a timestamp in case judges ask.
-* Follow the incident response runbook in `specs/014-trust-safety-and-legal` for security or data incidents.
+* Follow the incident response runbook in `docs/specs/014-trust-safety-and-legal` for security or data incidents.
 * Purge testnet personal data on 28 February 2027 as set in the retention schedule (spec 014).

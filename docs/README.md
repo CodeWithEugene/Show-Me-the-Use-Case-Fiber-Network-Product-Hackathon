@@ -1,6 +1,6 @@
 # Docs
 
-The research and product thinking behind Dakika. The authoritative, build ready specification is in [`../specs`](../specs/README.md). Where a doc and a spec disagree, the spec and [`../specs/decisions.md`](../specs/decisions.md) win.
+The research and product thinking behind Dakika. The authoritative, build ready specification is in [`specs`](specs/README.md). Where a doc and a spec disagree, the spec and [`specs/decisions.md`](specs/decisions.md) win.
 
 | Folder | What it covers |
 |---|---|

@@ -90,7 +90,7 @@ The docs are candid that the advisor fit is weak (Advisor fit scored 3 in `03-ca
 
 ### 4.1 Scope
 
-`specs/analysis-report.md` totals 144 user stories, 967 requirements, 159 success criteria and 1,251 tasks. `docs/8. submission/submission/03-team.md` defaults to "A solo entry by CodeWithEugene". With 11 days left that is over 100 tasks a day. The scope includes a public API with webhooks and API keys (011), an operator console (012), analytics and referrals (015), a marketing site with a help centre and SEO (003), a brand system (002), and legal and safeguarding pages (014). None of these move a criterion as much as one more failure path working on camera. July's lesson, quoted in `06-patterns-and-lessons-for-december.md`, is that "A narrow scope finished beats a wide scope half done".
+`docs/specs/analysis-report.md` totals 144 user stories, 967 requirements, 159 success criteria and 1,251 tasks. `docs/8. submission/submission/03-team.md` defaults to "A solo entry by CodeWithEugene". With 11 days left that is over 100 tasks a day. The scope includes a public API with webhooks and API keys (011), an operator console (012), analytics and referrals (015), a marketing site with a help centre and SEO (003), a brand system (002), and legal and safeguarding pages (014). None of these move a criterion as much as one more failure path working on camera. July's lesson, quoted in `06-patterns-and-lessons-for-december.md`, is that "A narrow scope finished beats a wide scope half done".
 
 A second risk is perception. The July organiser warned that "purely AI generated projects are likely to score poorly". A 1,251 task spec, 16 feature folders with identical structure and 57 numbered decisions in the first two days will read to a judge as agent output unless the README and video carry an obvious human voice and real user footage.
 
@@ -169,7 +169,7 @@ For reference, I would put the strongest likely rivals at roughly 31 to 35 (Nyeb
 
 1. Today. Get one tick from student to hub to tutor on testnet and write the result into D1. Then sixty in a row with a measured success rate.
 2. Tomorrow. Run D3 (cancel a `Received` hold invoice) and D2 (hub fee). If D3 fails, decide the fallback immediately and adjust the video script.
-3. Cut the scope as in 5.2 point 5 and write the cut list into `specs/decisions.md` so the spec stays honest.
+3. Cut the scope as in 5.2 point 5 and write the cut list into `docs/specs/decisions.md` so the spec stays honest.
 4. In parallel, ten tutor interviews with the added "why not prepay" question. Results file by 11 December.
 5. By 12 December. Independent payer path (option a at minimum).
 6. 13 to 15 December. Failure paths on camera, demo mode, hosted.
@@ -177,4 +177,4 @@ For reference, I would put the strongest likely rivals at roughly 31 to 35 (Nyeb
 
 ## Sources used
 
-`docs/1. all-hackathon-info/02-rules-deliverables-and-judging.md`, `docs/2. previous-ckboost-hackathon-winners/05-judges-and-likely-competitors.md` and `06-patterns-and-lessons-for-december.md`, `docs/3. what-to-build-research/02`, `03`, `04`, `06`, `07` and `08`, all of `docs/4. problem/`, `docs/5. solution/01`, `04` and `08`, `docs/7. build-steps/03-day-by-day-plan.md` and `04-spikes-and-decisions.md`, `docs/8. submission/submission/02` and `03`, `docs/_research/notes/E`, `F` and `G`, `specs/README.md`, `specs/decisions.md`, `specs/analysis-report.md`, and the `server/src` tree. Analogues (Cambly, interpretation billing, Clarity.fm) and fee ranges for on ramps and Wise are my own knowledge and are marked for verification.
+`docs/1. all-hackathon-info/02-rules-deliverables-and-judging.md`, `docs/2. previous-ckboost-hackathon-winners/05-judges-and-likely-competitors.md` and `06-patterns-and-lessons-for-december.md`, `docs/3. what-to-build-research/02`, `03`, `04`, `06`, `07` and `08`, all of `docs/4. problem/`, `docs/5. solution/01`, `04` and `08`, `docs/7. build-steps/03-day-by-day-plan.md` and `04-spikes-and-decisions.md`, `docs/8. submission/submission/02` and `03`, `docs/_research/notes/E`, `F` and `G`, `docs/specs/README.md`, `docs/specs/decisions.md`, `docs/specs/analysis-report.md`, and the `server/src` tree. Analogues (Cambly, interpretation billing, Clarity.fm) and fee ranges for on ramps and Wise are my own knowledge and are marked for verification.

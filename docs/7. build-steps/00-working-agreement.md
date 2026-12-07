@@ -13,7 +13,7 @@ How the team works for the two weeks, so the build stays fast, honest and judge 
 The team's standard is to run every feature through GitHub Spec Kit. For this hackathon the docs in folders 4 to 6 are the input, so the flow is quick.
 
 1. Once, from the repo root, `specify init --here --force --integration claude --script sh`, then set the constitution from `docs/5. solution/01-solution-overview.md` (principles) and `docs/6. features/04-non-functional-requirements.md`.
-2. `/speckit-specify` with `docs/6. features/02-must-feature-specs.md` as the source, producing `specs/001-dakika-mvp/spec.md`.
+2. `/speckit-specify` with `docs/6. features/02-must-feature-specs.md` as the source, producing `docs/specs/001-dakika-mvp/spec.md`.
 3. `/speckit-plan` using `docs/5. solution` as the design, `/speckit-tasks`, then `/speckit-analyze`.
 4. `/speckit-implement` in the build order from `docs/6. features/01-feature-list-and-priorities.md`.
 5. `/speckit-converge` before the freeze on 17 December.

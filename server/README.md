@@ -4,25 +4,25 @@ Everything server side lives here. The App API, the public API v1, WebSockets, t
 
 It runs on one VPS with Docker Compose and is published only through a Cloudflare Tunnel at **https://api.dakika.codewitheugene.top**. The VPS accepts no inbound traffic except SSH.
 
-> **Status.** Specified end to end, being built during the hackathon (4 to 18 December 2026). The specs in [`specs/`](../specs/README.md) are the contract. This README is the map of the server.
+> **Status.** Specified end to end, being built during the hackathon (4 to 18 December 2026). The specs in [`specs/`](../docs/specs/README.md) are the contract. This README is the map of the server.
 
 ## What the server is responsible for
 
 | Area | Owns | Spec |
 |---|---|---|
-| Foundations | Config, errors, ids, logging, events (transactional outbox), jobs, migrations, health | [001](../specs/001-platform-foundations/spec.md) |
-| Identity | Email codes, sessions and cookies, roles, settings, export and deletion | [004](../specs/004-identity-and-accounts/spec.md) |
-| Tutor workspace | Profiles, slugs, public tutor card | [005](../specs/005-tutor-workspace/spec.md) |
-| Money | Payment accounts (node pool), hub and liquidity, treasury, top up and withdrawal (mocked on testnet), the Fiber gateway | [006](../specs/006-money-layer/spec.md) |
-| Live sessions | State machine, one payment per billed minute, presence, cap, WebSocket | [007](../specs/007-live-sessions/spec.md) |
-| Bookings | Hold invoice deposits, attach to sessions, resolution sweep | [008](../specs/008-bookings-and-deposits/spec.md) |
-| Receipts | Receipts, history, statements, reconciliation | [009](../specs/009-receipts-and-statements/spec.md) |
-| Notifications | Email (Resend, React Email), in app notifications, unsubscribe | [010](../specs/010-notifications/spec.md) |
-| Developer platform | API keys, `/v1`, session links, webhooks, embed allow lists, OpenAPI | [011](../specs/011-developer-platform/spec.md) |
-| Operator console | `/health`, `/livez`, `/ops/*`, audit log, alerts, metrics | [012](../specs/012-operator-console/spec.md) |
-| Demo mode | Demo accounts, demo speed, nightly reset and liquidity refill | [013](../specs/013-demo-mode-and-judge-experience/spec.md) |
-| Trust and legal | Policies, acceptance, consent, abuse reports, security headers | [014](../specs/014-trust-safety-and-legal/spec.md) |
-| Analytics and research | Product metrics, waitlist, research registry | [015](../specs/015-analytics-research-and-growth/spec.md) |
+| Foundations | Config, errors, ids, logging, events (transactional outbox), jobs, migrations, health | [001](../docs/specs/001-platform-foundations/spec.md) |
+| Identity | Email codes, sessions and cookies, roles, settings, export and deletion | [004](../docs/specs/004-identity-and-accounts/spec.md) |
+| Tutor workspace | Profiles, slugs, public tutor card | [005](../docs/specs/005-tutor-workspace/spec.md) |
+| Money | Payment accounts (node pool), hub and liquidity, treasury, top up and withdrawal (mocked on testnet), the Fiber gateway | [006](../docs/specs/006-money-layer/spec.md) |
+| Live sessions | State machine, one payment per billed minute, presence, cap, WebSocket | [007](../docs/specs/007-live-sessions/spec.md) |
+| Bookings | Hold invoice deposits, attach to sessions, resolution sweep | [008](../docs/specs/008-bookings-and-deposits/spec.md) |
+| Receipts | Receipts, history, statements, reconciliation | [009](../docs/specs/009-receipts-and-statements/spec.md) |
+| Notifications | Email (Resend, React Email), in app notifications, unsubscribe | [010](../docs/specs/010-notifications/spec.md) |
+| Developer platform | API keys, `/v1`, session links, webhooks, embed allow lists, OpenAPI | [011](../docs/specs/011-developer-platform/spec.md) |
+| Operator console | `/health`, `/livez`, `/ops/*`, audit log, alerts, metrics | [012](../docs/specs/012-operator-console/spec.md) |
+| Demo mode | Demo accounts, demo speed, nightly reset and liquidity refill | [013](../docs/specs/013-demo-mode-and-judge-experience/spec.md) |
+| Trust and legal | Policies, acceptance, consent, abuse reports, security headers | [014](../docs/specs/014-trust-safety-and-legal/spec.md) |
+| Analytics and research | Product metrics, waitlist, research registry | [015](../docs/specs/015-analytics-research-and-growth/spec.md) |
 
 Money truth lives in the Fiber nodes. The database mirrors them for speed and history and is reconciled against them.
 
@@ -38,9 +38,9 @@ student node ---> Dakika hub (fnn 0.10.1) ---> tutor node
 4. The gateway confirms `Success` on the student node and `Paid` on the tutor node, then the receipt line is written and both browsers are updated.
 5. A failed payment retries on `TICK_RETRY_DELAYS_SECONDS`, then pauses the session with a plain reason. A minute is never paid twice.
 
-Booked sessions hold a 10 minute deposit in a hold invoice. It settles at minute 10 if both are present, is released if the session ends sooner (the completed minutes are then paid as one invoice), settles to the tutor on a student no-show, and is released on a tutor no-show. Details are in [`specs/007-live-sessions`](../specs/007-live-sessions/spec.md) and [`specs/008-bookings-and-deposits`](../specs/008-bookings-and-deposits/spec.md).
+Booked sessions hold a 10 minute deposit in a hold invoice. It settles at minute 10 if both are present, is released if the session ends sooner (the completed minutes are then paid as one invoice), settles to the tutor on a student no-show, and is released on a tutor no-show. Details are in [`docs/specs/007-live-sessions`](../docs/specs/007-live-sessions/spec.md) and [`docs/specs/008-bookings-and-deposits`](../docs/specs/008-bookings-and-deposits/spec.md).
 
-## Tech stack (pinned, see `specs/README.md`)
+## Tech stack (pinned, see `docs/specs/README.md`)
 
 | Area | Choice | Version |
 |---|---|---|
@@ -68,7 +68,7 @@ Booked sessions hold a 10 minute deposit in a hold invoice. It settles at minute
 server/
 ├── src/
 │   ├── shared/          error envelope, ids, money and time utilities, zod shapes shared with the client
-│   ├── config.ts        every constant and env var from specs/constants.md, validated at startup
+│   ├── config.ts        every constant and env var from docs/specs/constants.md, validated at startup
 │   ├── events/          domain event bus and transactional outbox
 │   ├── auth/            email codes, sessions, cookies (004)
 │   ├── tutors/          profiles, slugs, public card (005)
@@ -119,11 +119,11 @@ The exact file list for each feature is in that feature's `plan.md` and `tasks.m
 | Ops | `/ops/*` | Operator session |
 | Provider callbacks | `/hooks/*` | Provider signature |
 
-Every response carries `X-Request-Id`. Errors use the shared envelope. Contracts are in each feature's `contracts/` folder, and the public OpenAPI outline is [`specs/011-developer-platform/contracts/openapi-v1.yaml`](../specs/011-developer-platform/contracts/openapi-v1.yaml).
+Every response carries `X-Request-Id`. Errors use the shared envelope. Contracts are in each feature's `contracts/` folder, and the public OpenAPI outline is [`docs/specs/011-developer-platform/contracts/openapi-v1.yaml`](../docs/specs/011-developer-platform/contracts/openapi-v1.yaml).
 
 ## Environment variables and constants
 
-Every constant, environment variable and secret is listed once in [`specs/constants.md`](../specs/constants.md). `.env.example` and `src/config.ts` mirror it. Copy `.env.example` to `.env` locally. On the VPS, secrets live in a root only env file filled from the team vault.
+Every constant, environment variable and secret is listed once in [`docs/specs/constants.md`](../docs/specs/constants.md). `.env.example` and `src/config.ts` mirror it. Copy `.env.example` to `.env` locally. On the VPS, secrets live in a root only env file filled from the team vault.
 
 ## Getting started
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Brings the whole Dakika backend up on this machine, safe to rerun: Fiber nodes, Postgres, API, tunnel.
-# Usage: server/infra/up.sh [status|down|restart-api]. Logs go to server/tmp/. See DEPLOYMENT.md.
+# Usage: server/infra/up.sh [status|down|restart-api]. Logs go to server/tmp/. See docs/deployment.md.
 set -eu
 SERVER="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$SERVER/tmp"; mkdir -p "$TMP"

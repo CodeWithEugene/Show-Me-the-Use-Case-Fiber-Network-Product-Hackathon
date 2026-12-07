@@ -147,8 +147,7 @@ Unit tests run with `pnpm --dir server test`, and the money paths against a real
 |---|---|
 | [client](client/README.md) | The Next.js web app |
 | [server](server/README.md) | API, session engine, Fiber gateway, bookings and deposits, receipts, node scripts |
-| [docs](docs/README.md) | Research and product thinking behind the build |
-| [specs](specs/README.md) | The long form product specification, kept as background |
+| [docs](docs/README.md) | Deployment guide, research, product thinking, and the long form specification in `docs/specs` |
 
 ## License
 

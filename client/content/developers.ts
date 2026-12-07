@@ -131,7 +131,7 @@ export const stack: Array<[string, string]> = [
 
 export const links: Array<[string, string]> = [
   ['Source code', REPO],
-  ['Deployment guide for people and agents', `${REPO}/blob/main/DEPLOYMENT.md`],
+  ['Deployment guide for people and agents', `${REPO}/blob/main/docs/deployment.md`],
   ['Build log with every measured result', `${REPO}/blob/main/docs/7.%20build-steps/10-build-log.md`],
   ['Fiber RPC reference, v0.10.1', FIBER_RPC_DOCS],
 ]

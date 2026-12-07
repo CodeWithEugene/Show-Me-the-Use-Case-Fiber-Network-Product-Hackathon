@@ -18,7 +18,7 @@ student node  ==(channel, funded by student, public=false)==>  HUB  ==(channel, 
 
 ## Configuration constants (Fiber core)
 
-The complete registry of every constant, environment variable and secret is [`specs/constants.md`](../../specs/constants.md). Where the two differ, the registry wins (DR-014). The table below keeps the Fiber core values for reading this document on its own.
+The complete registry of every constant, environment variable and secret is [`docs/specs/constants.md`](../specs/constants.md). Where the two differ, the registry wins (DR-014). The table below keeps the Fiber core values for reading this document on its own.
 
 | Name | Default | Notes |
 |---|---|---|

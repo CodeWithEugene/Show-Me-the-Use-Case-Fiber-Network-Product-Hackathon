@@ -33,7 +33,7 @@ Or create your own tutor and student accounts with any email.
 
 ## Code access
 
-* The repository is MIT licensed and currently private (PD-02 in `specs/decisions.md`). Judges are invited as read only collaborators, listed here, and access is tested from an outside account before submission. {TO FILL judge GitHub handles}
+* The repository is MIT licensed and currently private (PD-02 in `docs/specs/decisions.md`). Judges are invited as read only collaborators, listed here, and access is tested from an outside account before submission. {TO FILL judge GitHub handles}
 * Screenshots and the deck are also served from the hosted app under `/submission/`, so they open without repository access.
 * Run locally using the README, "Run it yourself". It runs real fnn 0.10.1 nodes on the public testnet, funded from the faucet.
 

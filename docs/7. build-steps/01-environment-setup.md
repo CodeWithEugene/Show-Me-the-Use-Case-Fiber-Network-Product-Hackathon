@@ -74,7 +74,7 @@ Point the tunnel's ingress at the API (for example `http://localhost:8080`) and 
 
 Email out. Add Resend's SPF, DKIM and DMARC records for `dakika.codewitheugene.top` in Cloudflare and send from `noreply@dakika.codewitheugene.top`.
 
-Email in. Turn on Cloudflare Email Routing for `support@`, `privacy@`, `security@`, `safeguarding@` and `hello@dakika.codewitheugene.top` and forward them to the team inbox before any page shows these addresses (DR-053 in `specs/decisions.md`).
+Email in. Turn on Cloudflare Email Routing for `support@`, `privacy@`, `security@`, `safeguarding@` and `hello@dakika.codewitheugene.top` and forward them to the team inbox before any page shows these addresses (DR-053 in `docs/specs/decisions.md`).
 
 Analytics. Route `stats.dakika.codewitheugene.top` through the same tunnel to the self hosted Umami container (DR-041).
 
@@ -138,7 +138,7 @@ These public channels are optional for Dakika's own two hop payments, but they m
 
 ## 6. User nodes, the pre created node pool (option B, day 2 spike)
 
-Each tutor and student gets their own Fiber node in a container on the private Docker network `dakika-net`, with no published ports. The API never holds the Docker socket or node keys. An operator script on the VPS keeps a pool of ready, unassigned nodes (`NODE_POOL_MIN_SPARE`, see `specs/constants.md`), and the API claims one from the pool when a user signs up. Details are in `specs/006-money-layer`.
+Each tutor and student gets their own Fiber node in a container on the private Docker network `dakika-net`, with no published ports. The API never holds the Docker socket or node keys. An operator script on the VPS keeps a pool of ready, unassigned nodes (`NODE_POOL_MIN_SPARE`, see `docs/specs/constants.md`), and the API claims one from the pool when a user signs up. Details are in `docs/specs/006-money-layer`.
 
 ```bash
 docker network create dakika-net
@@ -169,9 +169,9 @@ A testnet CKB address controlled by the API (key in the vault, never in git), fu
 
 ## 8. Environment variables and constants
 
-Every named constant, environment variable and secret is listed once in [`specs/constants.md`](../../specs/constants.md), grouped by the feature that owns it. `server/.env.example` and `server/src/config.ts` mirror that registry. Secrets (node key passwords, treasury key, encryption key, session secret, provider keys) live in the team vault and in a root only env file on the VPS, never in git.
+Every named constant, environment variable and secret is listed once in [`docs/specs/constants.md`](../specs/constants.md), grouped by the feature that owns it. `server/.env.example` and `server/src/config.ts` mirror that registry. Secrets (node key passwords, treasury key, encryption key, session secret, provider keys) live in the team vault and in a root only env file on the VPS, never in git.
 
-Demo accounts are created with `pnpm --dir server demo:provision` and kept liquid by scheduled jobs (see `specs/013-demo-mode-and-judge-experience`).
+Demo accounts are created with `pnpm --dir server demo:provision` and kept liquid by scheduled jobs (see `docs/specs/013-demo-mode-and-judge-experience`).
 
 ## 9. Hosting the web app
 

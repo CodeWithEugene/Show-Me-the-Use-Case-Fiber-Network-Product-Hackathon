@@ -30,7 +30,7 @@ We will say this openly in the submission. On testnet with option B, Dakika hold
 | T11 | Hub becomes a single point of failure | Status monitoring, documented restart and backup procedure, second hub in the roadmap |
 | T12 | Force close from network drops during in flight payments (fiber issue 1791) | Nodes run on the VPS with stable networking, never on laptops |
 | T13 | Injection or cross site scripting in names and bios | Validate and escape all user text, Content Security Policy on the web app |
-| T14 | A minor in a session | Adults only pilot, a parent may pay for a child (first name only), safeguarding policy and in session reporting. Specified in `specs/014-trust-safety-and-legal` |
+| T14 | A minor in a session | Adults only pilot, a parent may pay for a child (first name only), safeguarding policy and in session reporting. Specified in `docs/specs/014-trust-safety-and-legal` |
 
 ## Privacy
 

@@ -1,4 +1,4 @@
-// Every setting and constant, parsed once (001 contracts/configuration.md, specs/constants.md, DR-014).
+// Every setting and constant, parsed once (001 contracts/configuration.md, docs/specs/constants.md, DR-014).
 import { z } from 'zod'
 
 const RETIRED: Record<string, string> = {

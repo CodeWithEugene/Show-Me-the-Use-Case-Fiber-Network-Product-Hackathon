@@ -2,7 +2,7 @@
 
 Everything that runs in the browser lives here, including the marketing site, the tutor and student app, the live session view, bookings, receipts, the developer portal, the embeddable room, the demo status page and the operator console. It is one Next.js app deployed to Vercel Pro at **https://dakika.codewitheugene.top**.
 
-> **Status.** Specified end to end, being built during the hackathon (4 to 18 December 2026). The specs in [`specs/`](../specs/README.md) are the contract. This README is the map of the client.
+> **Status.** Specified end to end, being built during the hackathon (4 to 18 December 2026). The specs in [`specs/`](../docs/specs/README.md) are the contract. This README is the map of the client.
 
 ## What the client is responsible for
 
@@ -17,7 +17,7 @@ Everything that runs in the browser lives here, including the marketing site, th
 
 All money movement and every payment decision happens on the [server](../server/README.md). The client shows what the server reports.
 
-## Tech stack (pinned, see `specs/README.md`)
+## Tech stack (pinned, see `docs/specs/README.md`)
 
 | Area | Choice | Version |
 |---|---|---|
@@ -41,25 +41,25 @@ All money movement and every payment decision happens on the [server](../server/
 
 ## Route map
 
-Owned routes per feature (from the master map in [`specs/README.md`](../specs/README.md)).
+Owned routes per feature (from the master map in [`docs/specs/README.md`](../docs/specs/README.md)).
 
 | Area | Routes | Spec |
 |---|---|---|
-| Marketing | `/`, `/tutors`, `/students`, `/how-it-works`, `/pricing`, `/security`, `/technology`, `/about`, `/help`, `/help/[slug]`, `/stories`, `/stories/[slug]`, `/contact`, `/waitlist`, `/og/tutor/[slug]` | [003](../specs/003-marketing-website/spec.md) |
-| Waitlist confirm | `/waitlist/confirm` | [015](../specs/015-analytics-research-and-growth/spec.md) |
-| Legal and trust | `/legal`, `/legal/terms`, `/legal/privacy`, `/legal/cookies`, `/legal/acceptable-use`, `/legal/deposits-and-refunds`, `/legal/safeguarding`, `/legal/testnet-demo`, `/legal/responsible-disclosure`, `/legal/api-terms`, `/report`, `/.well-known/security.txt` | [014](../specs/014-trust-safety-and-legal/spec.md) |
-| Unsubscribe | `/unsubscribe` (works signed out) | [010](../specs/010-notifications/spec.md) |
-| Sign in and account | `/signin`, `/signin/verify`, `/account`, `/account/notifications`, `/account/privacy` | [004](../specs/004-identity-and-accounts/spec.md) |
-| Tutor workspace | `/tutor/setup`, `/tutor`, `/tutor/profile`, `/tutor/students`, `/tutor/earnings` | [005](../specs/005-tutor-workspace/spec.md), [009](../specs/009-receipts-and-statements/spec.md) |
-| Money | `/wallet`, `/wallet/add`, `/wallet/withdraw` | [006](../specs/006-money-layer/spec.md) |
-| Rooms and live sessions | `/r/[slug]` (room entry and waiting room), `/s/[ses_id]` (live session), `/s/[ses_id]/summary` | [007](../specs/007-live-sessions/spec.md) |
-| Bookings | `/b/[slug]`, `/bookings`, `/bookings/[bkg_id]` | [008](../specs/008-bookings-and-deposits/spec.md) |
-| Receipts | `/sessions`, `/receipts/[ses_id]` | [009](../specs/009-receipts-and-statements/spec.md) |
-| Developers | `/developers`, `/developers/docs/...`, `/developers/api`, `/developers/keys`, `/developers/webhooks`, `/developers/embed`, `/developers/changelog` | [011](../specs/011-developer-platform/spec.md) |
-| Embed | `/embed/[sln_id]` (frameable only by the key's allow list) | [011](../specs/011-developer-platform/spec.md) |
-| Demo | `/demo`, `/demo-status` | [013](../specs/013-demo-mode-and-judge-experience/spec.md) |
-| Operator console | `/ops` and its sub pages | [012](../specs/012-operator-console/spec.md) |
-| Design system preview | `/design-system` (development and previews only) | [002](../specs/002-brand-identity-design-system/spec.md) |
+| Marketing | `/`, `/tutors`, `/students`, `/how-it-works`, `/pricing`, `/security`, `/technology`, `/about`, `/help`, `/help/[slug]`, `/stories`, `/stories/[slug]`, `/contact`, `/waitlist`, `/og/tutor/[slug]` | [003](../docs/specs/003-marketing-website/spec.md) |
+| Waitlist confirm | `/waitlist/confirm` | [015](../docs/specs/015-analytics-research-and-growth/spec.md) |
+| Legal and trust | `/legal`, `/legal/terms`, `/legal/privacy`, `/legal/cookies`, `/legal/acceptable-use`, `/legal/deposits-and-refunds`, `/legal/safeguarding`, `/legal/testnet-demo`, `/legal/responsible-disclosure`, `/legal/api-terms`, `/report`, `/.well-known/security.txt` | [014](../docs/specs/014-trust-safety-and-legal/spec.md) |
+| Unsubscribe | `/unsubscribe` (works signed out) | [010](../docs/specs/010-notifications/spec.md) |
+| Sign in and account | `/signin`, `/signin/verify`, `/account`, `/account/notifications`, `/account/privacy` | [004](../docs/specs/004-identity-and-accounts/spec.md) |
+| Tutor workspace | `/tutor/setup`, `/tutor`, `/tutor/profile`, `/tutor/students`, `/tutor/earnings` | [005](../docs/specs/005-tutor-workspace/spec.md), [009](../docs/specs/009-receipts-and-statements/spec.md) |
+| Money | `/wallet`, `/wallet/add`, `/wallet/withdraw` | [006](../docs/specs/006-money-layer/spec.md) |
+| Rooms and live sessions | `/r/[slug]` (room entry and waiting room), `/s/[ses_id]` (live session), `/s/[ses_id]/summary` | [007](../docs/specs/007-live-sessions/spec.md) |
+| Bookings | `/b/[slug]`, `/bookings`, `/bookings/[bkg_id]` | [008](../docs/specs/008-bookings-and-deposits/spec.md) |
+| Receipts | `/sessions`, `/receipts/[ses_id]` | [009](../docs/specs/009-receipts-and-statements/spec.md) |
+| Developers | `/developers`, `/developers/docs/...`, `/developers/api`, `/developers/keys`, `/developers/webhooks`, `/developers/embed`, `/developers/changelog` | [011](../docs/specs/011-developer-platform/spec.md) |
+| Embed | `/embed/[sln_id]` (frameable only by the key's allow list) | [011](../docs/specs/011-developer-platform/spec.md) |
+| Demo | `/demo`, `/demo-status` | [013](../docs/specs/013-demo-mode-and-judge-experience/spec.md) |
+| Operator console | `/ops` and its sub pages | [012](../docs/specs/012-operator-console/spec.md) |
+| Design system preview | `/design-system` (development and previews only) | [002](../docs/specs/002-brand-identity-design-system/spec.md) |
 
 ## Planned structure
 
@@ -101,7 +101,7 @@ The exact file list for each feature is in that feature's `plan.md` and `tasks.m
 
 ## Environment variables
 
-Defined in [`specs/constants.md`](../specs/constants.md). The client uses only `NEXT_PUBLIC_` values plus build time secrets for Sentry.
+Defined in [`docs/specs/constants.md`](../docs/specs/constants.md). The client uses only `NEXT_PUBLIC_` values plus build time secrets for Sentry.
 
 ```bash
 NEXT_PUBLIC_ENV=testnet
@@ -140,4 +140,4 @@ The Vercel project is linked to this folder with the custom domain `dakika.codew
 
 ## Specs that drive the client
 
-[001](../specs/001-platform-foundations/spec.md) foundations, [002](../specs/002-brand-identity-design-system/spec.md) brand and design system, [003](../specs/003-marketing-website/spec.md) marketing, [004](../specs/004-identity-and-accounts/spec.md) accounts, [005](../specs/005-tutor-workspace/spec.md) tutor workspace, [006](../specs/006-money-layer/spec.md) money, [007](../specs/007-live-sessions/spec.md) live sessions, [008](../specs/008-bookings-and-deposits/spec.md) bookings, [009](../specs/009-receipts-and-statements/spec.md) receipts, [010](../specs/010-notifications/spec.md) notifications, [011](../specs/011-developer-platform/spec.md) developer platform, [012](../specs/012-operator-console/spec.md) operator console, [013](../specs/013-demo-mode-and-judge-experience/spec.md) demo mode, [014](../specs/014-trust-safety-and-legal/spec.md) trust and legal, [015](../specs/015-analytics-research-and-growth/spec.md) analytics and research, [016](../specs/016-hackathon-submission-and-demo-video/spec.md) submission.
+[001](../docs/specs/001-platform-foundations/spec.md) foundations, [002](../docs/specs/002-brand-identity-design-system/spec.md) brand and design system, [003](../docs/specs/003-marketing-website/spec.md) marketing, [004](../docs/specs/004-identity-and-accounts/spec.md) accounts, [005](../docs/specs/005-tutor-workspace/spec.md) tutor workspace, [006](../docs/specs/006-money-layer/spec.md) money, [007](../docs/specs/007-live-sessions/spec.md) live sessions, [008](../docs/specs/008-bookings-and-deposits/spec.md) bookings, [009](../docs/specs/009-receipts-and-statements/spec.md) receipts, [010](../docs/specs/010-notifications/spec.md) notifications, [011](../docs/specs/011-developer-platform/spec.md) developer platform, [012](../docs/specs/012-operator-console/spec.md) operator console, [013](../docs/specs/013-demo-mode-and-judge-experience/spec.md) demo mode, [014](../docs/specs/014-trust-safety-and-legal/spec.md) trust and legal, [015](../docs/specs/015-analytics-research-and-growth/spec.md) analytics and research, [016](../docs/specs/016-hackathon-submission-and-demo-video/spec.md) submission.

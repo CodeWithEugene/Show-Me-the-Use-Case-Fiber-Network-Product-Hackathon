@@ -210,7 +210,7 @@ Both Fiber hyperlinks in the welcome email, “latest” and “deployment of Fi
 
 The organizer does not provide a shared public LSP for this hackathon. Teams can run the Fiber service they need locally or on a public server. For a working demo, the organizer accepts a hosted interface and a recording that shows any Fiber connected actions the interface cannot expose. Public Fiber testnet peers and a shared public Hosted LSP are different services. Nothing in the email requires a team to adopt Hosted LSP.
 
-Dakika's deployment runbook pins [`v0.10.1`](../../DEPLOYMENT.md#rules-that-are-easy-to-break). The email describes a new option for projects. It does not change the application's node version.
+Dakika's deployment runbook pins [`v0.10.1`](../deployment.md#rules-that-are-easy-to-break). The email describes a new option for projects. It does not change the application's node version.
 
 ### Changes in the linked release
 
