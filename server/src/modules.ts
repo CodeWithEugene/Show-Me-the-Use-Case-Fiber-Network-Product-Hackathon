@@ -8,6 +8,7 @@ import './ops/module.ts'
 import { startBookingSweep, stopBookingSweep } from './bookings/module.ts'
 import { startSessionEngine, stopSessionEngine } from './sessions/service.ts'
 import { startReconciliation, stopReconciliation } from './receipts/module.ts'
+import { startDemoRefill, stopDemoRefill } from './demo/refill.ts'
 
 export async function startModules(opts: { leader: boolean }): Promise<void> {
   markStarted()
@@ -16,10 +17,12 @@ export async function startModules(opts: { leader: boolean }): Promise<void> {
     await startSessionEngine()
     startBookingSweep()
     startReconciliation()
+    startDemoRefill()
   }
 }
 export async function stopModules(): Promise<void> {
   stopSessionEngine()
   stopBookingSweep()
   stopReconciliation()
+  stopDemoRefill()
 }

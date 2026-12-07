@@ -25,7 +25,7 @@ function gathered(pc: RTCPeerConnection): Promise<void> {
 
 export function CallPanel({ role, otherName, send, inbox, live }: {
   role: 'tutor' | 'student'; otherName: string; send: (m: object) => boolean
-  inbox: MutableRefObject<((m: CallMessage) => void) | null>; live: boolean
+  inbox: MutableRefObject<((m: CallMessage) => void) | null>; live: boolean /* the session socket is open, needed to start */
 }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [mic, setMic] = useState(true)
@@ -125,8 +125,8 @@ export function CallPanel({ role, otherName, send, inbox, live }: {
   // The preview element only exists once the call panel is open.
   useEffect(() => { if (joined && localVideo.current && !localVideo.current.srcObject) localVideo.current.srcObject = local.current }, [joined])
 
-  // The call ends with the lesson, and with the page.
-  useEffect(() => { if (!live && joined) leave() }, [live, joined, leave])
+  // The call ends with the page. The lesson page removes this panel when the lesson ends. A session socket
+  // reconnecting does not end the call: the video goes browser to browser and does not use that socket.
   useEffect(() => () => { pc.current?.close(); screen.current?.stop(); for (const t of local.current?.getTracks() ?? []) t.stop() }, [])
 
   const toggle = (kind: 'audio' | 'video') => {
