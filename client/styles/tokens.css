@@ -8,12 +8,18 @@
   --color-error-l: #B42318; --color-error-tint-l: #FDE8E6;
   --color-paper: #FBF7F0; --color-paper-sunken: #F3EEE5; --color-white: #FFFFFF;
   --color-line-l: #E7E1D6; --color-border: #8C857B;
-  --color-night: #16131F; --color-night-raised: #211C2E; --color-night-sunken: #110F18;
-  --color-night-muted: #B5AEC2; --color-night-border: #7A7290; --color-night-line: #2E2840;
+  --color-night: #0B0912; --color-night-raised: #15121F; --color-night-sunken: #07060C;
+  --color-night-muted: #ADA6BD; --color-night-border: #6E6585; --color-night-line: #241F33;
   --color-paid-night: #4ADE9A; --color-paid-night-tint: #12352A;
   --color-jacaranda-night: #B9A6F2; --color-jacaranda-night-strong: #CFC2F7; --color-jacaranda-night-tint: #2A2245;
   --color-ochre-night: #F2A65A; --color-paused-night: #F0B860; --color-paused-night-tint: #3A2A12;
   --color-error-night: #FF8A80; --color-error-night-tint: #3D1A1A;
+}
+
+/* Brand gradient, used for one headline line, call to action banners and the logo mark. */
+:root {
+  --gradient-brand: linear-gradient(100deg, #8E6CF7 0%, #6C8CF5 55%, #C17CF2 100%);
+  --gradient-banner: linear-gradient(110deg, #5B3FA8 0%, #7B5CF0 45%, #4F7BEF 100%);
 }
 
 @theme {
@@ -40,8 +46,8 @@
   --color-highlight: light-dark(var(--color-ochre), var(--color-ochre-night));
   --color-focus: light-dark(var(--color-jacaranda), var(--color-jacaranda-night));
 
-  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-loaded), 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-loaded), Inter, ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;

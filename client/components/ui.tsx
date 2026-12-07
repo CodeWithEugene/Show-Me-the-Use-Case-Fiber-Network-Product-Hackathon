@@ -4,10 +4,10 @@ import type { ComponentProps, ReactNode } from 'react'
 import { CircleCheck, CircleAlert, CirclePause, Info } from 'lucide-react'
 import { useMoney } from '@/lib/app-context'
 
-const base = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed'
+const base = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed'
 const variants = {
   primary: 'bg-brand text-on-brand hover:bg-brand-strong',
-  secondary: 'border border-border-strong bg-surface text-fg hover:bg-brand-tint',
+  secondary: 'border border-line bg-surface text-fg hover:bg-brand-tint',
   danger: 'bg-error text-on-error hover:opacity-90',
 }
 type Variant = keyof typeof variants
@@ -20,13 +20,13 @@ export function LinkButton({ variant = 'primary', className = '', ...p }: Compon
 }
 
 export function Card({ children, className = '', ...p }: ComponentProps<'section'>) {
-  return <section {...p} className={`card rounded-lg border border-line bg-surface p-5 shadow-[var(--shadow-1)] ${className}`}>{children}</section>
+  return <section {...p} className={`card rounded-2xl border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</section>
 }
 
 export function Page({ title, lead, children, wide }: { title: string; lead?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <main className={`mx-auto w-full ${wide ? 'max-w-[var(--container-content)]' : 'max-w-2xl'} px-4 py-8`}>
-      <h1 className="text-3xl font-bold">{title}</h1>
+    <main className={`mx-auto w-full ${wide ? 'max-w-[var(--container-content)]' : 'max-w-2xl'} px-4 py-10`}>
+      <h1 className="text-[clamp(2rem,5vw,2.75rem)] leading-tight font-bold">{title}</h1>
       {lead && <p className="mt-2 text-fg-muted">{lead}</p>}
       <div className="mt-6 flex flex-col gap-5">{children}</div>
     </main>
@@ -42,7 +42,7 @@ const tones = {
 export function Banner({ tone = 'info', children, live }: { tone?: keyof typeof tones; children: ReactNode; live?: boolean }) {
   const { cls, Icon } = tones[tone]
   return (
-    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={`flex items-start gap-3 rounded-lg p-4 ${cls}`}>
+    <div role={live ? (tone === 'error' ? 'alert' : 'status') : undefined} className={`flex items-start gap-3 rounded-xl p-4 ${cls}`}>
       <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -67,7 +67,7 @@ export function Field({ id, label, hint, children }: { id: string; label: ReactN
     </div>
   )
 }
-export const inputCls = 'min-h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-fg aria-[invalid=true]:border-error'
+export const inputCls = 'min-h-12 w-full rounded-xl border border-line bg-surface-sunken px-4 text-fg focus:border-brand aria-[invalid=true]:border-error'
 
 export function Badge({ tone = 'info', children }: { tone?: keyof typeof tones; children: ReactNode }) {
   const { cls, Icon } = tones[tone]

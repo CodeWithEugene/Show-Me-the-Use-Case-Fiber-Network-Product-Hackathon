@@ -2,9 +2,9 @@
 @import '../styles/tokens.css';
 
 :root { --target-min: 2.75rem; }
-html { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+html { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size-adjust: from-font; -webkit-text-size-adjust: 100%; }
 body { min-block-size: 100dvh; }
-h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); font-size-adjust: cap-height from-font; text-wrap: balance; letter-spacing: -0.02em; }
 p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .money { font-variant-numeric: tabular-nums lining-nums; }
@@ -21,3 +21,41 @@ dialog::backdrop { background: rgb(0 0 0 / 0.45); overflow: hidden; overscroll-b
   .card, .badge { border: 1px solid CanvasText; }
   :focus-visible { outline-color: Highlight; }
 }
+
+/* Marketing pieces */
+.text-gradient { background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bg-banner { background: var(--gradient-banner); color: #fff; }
+.eyebrow { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* The glossy orb: a lit sphere in brand colours. Pure CSS, no image to load. */
+.orb {
+  aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 6%, rgb(255 255 255 / 0) 26%),
+    radial-gradient(circle at 76% 80%, rgb(193 124 242 / 0.95), rgb(193 124 242 / 0) 52%),
+    radial-gradient(circle at 18% 78%, rgb(108 140 245 / 0.9), rgb(108 140 245 / 0) 50%),
+    radial-gradient(circle at 50% 45%, #8E6CF7, #3E2A8A 78%);
+  box-shadow: inset -18px -24px 60px rgb(11 9 18 / 0.55), inset 10px 12px 40px rgb(255 255 255 / 0.12);
+}
+.orb-glow { filter: blur(60px); opacity: 0.55; background: var(--gradient-brand); border-radius: 50%; }
+
+@keyframes sweep { to { rotate: 360deg; } }
+.minute-hand { transform-origin: 50% 50%; animation: sweep 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .minute-hand { animation: none; } }
+
+/* Site header (modern-web-guidance navbar). Collapsed is the default, script adds .is-wide when the row fits. */
+.header-inner > * { flex-shrink: 0; white-space: nowrap; }
+.site-header .menu-button { anchor-name: --menu-button; }
+.site-header .site-menu {
+  position: fixed; inset: auto; inset-block-start: 5.5rem; inset-block-start: anchor(--menu-button bottom); inset-inline-end: 1rem;
+  inline-size: min(80dvw, 20rem); max-block-size: calc(100dvh - 6rem); margin-block-start: 0.5rem; overflow: auto;
+}
+.site-header .site-menu .menu-action { margin-block-start: 0.5rem; }
+.site-header.is-wide .menu-button { display: none; }
+.site-header.is-wide .site-menu {
+  position: static; display: flex; align-items: center; gap: 0.25rem; inline-size: auto; max-block-size: none;
+  overflow: visible; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+}
+.site-header.is-wide .site-menu .menu-action { margin: 0 0 0 0.5rem; }
+.site-header.is-measuring * { transition: none !important; }
+@supports not selector(:popover-open) { .site-menu[popover]:not(.\:popover-open) { display: none; } }

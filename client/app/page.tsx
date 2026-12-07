@@ -1,55 +1,70 @@
-import Link from 'next/link'
-import { LiveProof } from '@/components/live-proof'
-
-const STEPS = [
-  ['Book, and the deposit is held', 'The student books a time. The first ten minutes are locked on the Fiber Network. Nobody can spend them until the lesson happens or the booking is settled.'],
-  ['Every minute is paid as it ends', 'After those ten minutes, each minute is its own payment from student to tutor, done in under a second.'],
-  ['Leave, and the paying stops', 'If either person drops out, the meter pauses within seconds. Every payment is listed on the receipt.'],
-]
-
-const OUTCOMES = [
-  ['Student does not turn up', 'The tutor keeps the held deposit.'],
-  ['Tutor does not turn up', 'The deposit goes back to the student, automatically.'],
-  ['Lesson ends early', 'The student pays only for the minutes taught, and the rest of the deposit goes back.'],
-]
+import { CalendarCheck, Timer, PauseCircle, ReceiptText } from 'lucide-react'
+import { LiveProof, LiveStats } from '@/components/live-proof'
+import { Banner, Comparison, Feature, FeatureArt, Hero, PillLink, SectionHead, wrap } from '@/components/marketing'
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-[var(--container-content)] px-4 py-12">
-      <section className="max-w-[var(--container-prose)]">
-        <h1 className="text-4xl font-bold sm:text-5xl">Lessons that cannot go unpaid.</h1>
-        <p className="mt-4 text-lg text-fg-muted">
-          Dakika is for private tutors who teach students they found themselves. A booking holds a deposit, the lesson pays the tutor minute by minute while it happens, and nobody chases anyone for money afterwards.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/demo/live" className="inline-flex min-h-11 items-center rounded-md bg-brand px-5 font-medium text-on-brand hover:bg-brand-strong">Watch a live lesson, both sides</Link>
-          <Link href="/signin" className="inline-flex min-h-11 items-center rounded-md border border-border-strong bg-surface px-5 font-medium hover:bg-brand-tint">Sign in</Link>
+    <main>
+      <Hero
+        eyebrow="For private tutors"
+        gradient="Lessons that"
+        plain="cannot go unpaid."
+        lead="Your student books a time and a deposit is held. While you teach, every minute is paid to you as it ends. If they do not show up, you keep the deposit. Nobody chases anyone for money."
+      >
+        <PillLink href="/demo/live">Watch a live lesson</PillLink>
+        <PillLink href="/how-it-works" variant="ghost">How it works</PillLink>
+        <div className="basis-full"><LiveProof /></div>
+      </Hero>
+
+      <section className={`${wrap} border-y border-line py-6`}>
+        <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm text-fg-muted">
+          <li>Runs on the <strong className="text-fg">Fiber Network</strong></li>
+          <li>Settles on <strong className="text-fg">Nervos CKB</strong></li>
+          <li>Prices in <strong className="text-fg">KES</strong> and <strong className="text-fg">USD</strong></li>
+          <li>Sign in with <strong className="text-fg">email</strong>, nothing to install</li>
+        </ul>
+      </section>
+
+      <Feature eyebrow="Bookings" title="A deposit that" gradient="settles itself." art={<FeatureArt Icon={CalendarCheck} />}>
+        <p>When a student books, ten minutes of the lesson are held. Nobody can spend them until the lesson happens or the booking is settled.</p>
+        <p>Both of you turn up, and the deposit pays for the first ten minutes. The student does not, and you keep it. You do not, and it goes straight back to them.</p>
+      </Feature>
+      <Feature flip eyebrow="Paid as you teach" title="Earnings that arrive" gradient="while you teach." art={<FeatureArt Icon={Timer} hue={-25} />}>
+        <p>After the deposit, each minute is its own payment from your student to you, done in under a second. You watch your earnings count up during the lesson.</p>
+        <p>You keep your whole rate. Students pay a 2.5 percent fee on top, shown before they start.</p>
+      </Feature>
+      <Feature eyebrow="Fair to students" title="Pay only for" gradient="the minutes you get." art={<FeatureArt Icon={PauseCircle} hue={30} />}>
+        <p>Students set a spending limit before they start. If the call drops or either of you leaves, paying pauses within seconds and picks up again when you are both back.</p>
+        <p>Stop whenever you like. There are no packages to buy up front.</p>
+      </Feature>
+      <Feature flip eyebrow="Receipts" title="Every minute," gradient="accounted for." art={<FeatureArt Icon={ReceiptText} hue={-50} />}>
+        <p>Each lesson ends with a receipt that lists every paid minute with its Fiber Network payment reference, so both of you can check it.</p>
+      </Feature>
+
+      <Banner>
+        <p className="eyebrow text-white/80">Measured, not promised</p>
+        <h2 className="mt-3 mb-10 max-w-2xl text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-bold">Real payments, every minute, on a live payment network.</h2>
+        <LiveStats />
+      </Banner>
+
+      <section className={`${wrap} py-14`}>
+        <SectionHead eyebrow="For tutors" title="Keep your rate." gradient="All of it." lead="What a tutor keeps from a $15 lesson taught to a student found on their own, compared with the usual ways of getting paid." />
+        <Comparison />
+        <p className="mt-3 text-sm text-fg-muted">Marketplace commissions apply to students the marketplace finds for you. In production a cash out to M-Pesa costs about 1 percent through a licensed partner.</p>
+      </section>
+
+      <Banner>
+        <div className="grid items-center gap-8 md:grid-cols-[1.5fr_1fr]">
+          <div>
+            <h2 className="text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-bold">See a lesson pay out in real time.</h2>
+            <p className="mt-3 text-white/85">Open the tutor and the student side by side. Start a lesson, drop the connection, and watch what happens to the money.</p>
+          </div>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <a href="/demo/live" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 font-medium text-[#2A1C66] hover:opacity-90">Open the live demo</a>
+            <a href="/tutors" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-6 font-medium text-white hover:bg-white/10">For tutors</a>
+          </div>
         </div>
-        <LiveProof />
-      </section>
-      <section aria-labelledby="how" className="mt-16">
-        <h2 id="how" className="text-2xl font-bold">How it works</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-          {STEPS.map(([title, body], i) => (
-            <li key={title} className="card rounded-lg border border-line bg-surface p-5">
-              <span className="text-sm font-semibold text-brand">Step {i + 1}</span>
-              <h3 className="mt-1 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-fg-muted">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section aria-labelledby="fair" className="mt-16 max-w-[var(--container-prose)]">
-        <h2 id="fair" className="text-2xl font-bold">When things go wrong</h2>
-        <dl className="mt-4 flex flex-col divide-y divide-line">
-          {OUTCOMES.map(([when, then]) => (
-            <div key={when} className="flex flex-wrap justify-between gap-2 py-3"><dt className="font-semibold">{when}</dt><dd className="text-fg-muted">{then}</dd></div>
-          ))}
-        </dl>
-        <p className="mt-6 text-sm text-fg-muted">
-          This is a testnet demo. Payments are real Fiber Network payments made with test money that has no value. <Link href="/demo-status" className="text-brand underline">What is real and what is not</Link>.
-        </p>
-      </section>
+      </Banner>
     </main>
   )
 }
