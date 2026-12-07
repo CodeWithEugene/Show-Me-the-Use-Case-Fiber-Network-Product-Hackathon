@@ -12,7 +12,8 @@ The research and product thinking behind Dakika. The authoritative, build ready 
 | [6. features](6.%20features/README.md) | Feature list and acceptance criteria, screens and copy, non functional requirements, roadmap features |
 | [7. build-steps](7.%20build-steps/README.md) | Working agreement, environment setup, day by day plan, spikes, testing, pilot, video, risks, operations |
 | [8. submission](8.%20submission/README.md) | Submission requirements and drafts of every deliverable |
-| [_research](_research) | Raw sources and research notes A to I |
+| [9. critique](9.%20critique/README.md) | Review of the pre-work on 7 December, what changed, what was wrong, what to do next |
+| [_research](_research) | Raw sources and research notes A to L |
 
 ## Research notes
 
@@ -27,3 +28,6 @@ The research and product thinking behind Dakika. The authoritative, build ready 
 | G | Validation of white space candidates |
 | H | Technology stack versions, December 2026 |
 | I | Brand, marketing and developer platform benchmarks, name check, legal minimums |
+| J | Updates since 4 December (competitors including Sesh, CKBoost Quest 2, Fiber) |
+| K | Strategy red team with a score estimate per criterion |
+| L | Scope feasibility and code review of the first commit, with a revised 11 day plan |

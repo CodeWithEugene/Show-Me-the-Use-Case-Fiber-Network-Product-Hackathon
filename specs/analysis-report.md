@@ -4,6 +4,8 @@ The `speckit-analyze` pass over all 16 features, run on 4 December 2026 after ev
 
 ## Verdict
 
+> **Correction, 7 December.** The verdict below covers internal consistency only. It does not hold for feasibility in the time left. See [`docs/9. critique`](../docs/9.%20critique/README.md), which recommends cutting about 80 percent of the scope to the demo critical path.
+
 **Ready for implementation.** Every feature has a complete spec, plan, research, data model, contracts, quickstart and tasks. No CRITICAL, HIGH or MEDIUM finding remains in any feature. Every functional requirement maps to at least one task, every task line follows the strict Spec Kit format, and the cross feature interfaces agree on names, payloads and ownership. The open items below are product owner decisions and time boxed spikes that the build plan already schedules, not gaps in the specification.
 
 ## Coverage (measured from the files)

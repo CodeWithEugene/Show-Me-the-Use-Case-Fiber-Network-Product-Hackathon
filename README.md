@@ -146,7 +146,8 @@ Run and deploy instructions will be added here as the code lands.
 | [6. features](docs/6.%20features/README.md) | Prioritised features with acceptance criteria, screens and copy, non functional requirements |
 | [7. build-steps](docs/7.%20build-steps/README.md) | Working agreement, setup, day by day plan, spikes, testing, pilot, video, risks, operations |
 | [8. submission](docs/8.%20submission/README.md) | Submission requirements and drafts of every deliverable |
-| [_research](docs/_research) | Raw sources and research notes (A to I) behind the docs and specs |
+| [9. critique](docs/9.%20critique/README.md) | Review of the pre-work on 7 December and the recommended next steps |
+| [_research](docs/_research) | Raw sources and research notes (A to L) behind the docs and specs |
 
 ## Roadmap
 
