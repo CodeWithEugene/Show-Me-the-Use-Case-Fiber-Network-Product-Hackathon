@@ -17,3 +17,7 @@ test-results/
 /srv/
 server/tmp/
 .fiber/
+
+# local tooling, kept on disk but not published
+.specify/
+.claude/skills/
