@@ -9,7 +9,7 @@ alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 
 case "${1:-up}" in
 up)
-  "$SERVER/infra/fiber/nodes.sh" up 4
+  "$SERVER/infra/fiber/nodes.sh" up "${FIBER_POOL_NODES:-8}"
   (cd "$SERVER" && pnpm -s db:up >/dev/null && echo "postgres up")
   if alive "$TMP/api.pid"; then echo "api already up"; else
     (cd "$SERVER" && nohup node --env-file-if-exists=.env src/main.ts >> "$TMP/api.log" 2>&1 & echo $! > "$TMP/api.pid"); echo "api started"; fi

@@ -1,4 +1,5 @@
-# Publishes only the API. Fiber node RPC and Postgres stay on 127.0.0.1 and are never routed.
+# Publishes only the API. The hub's Fiber P2P port is reached directly on the server's public IP.
+# Fiber node RPC (8300 and up) and Postgres stay on 127.0.0.1 and are never routed.
 # Run: cloudflared tunnel --config server/infra/cloudflared/config.yml run dakika
 tunnel: 65eb236f-dc3c-4f55-864a-40c6961cb06b
 credentials-file: ~/.cloudflared/65eb236f-dc3c-4f55-864a-40c6961cb06b.json

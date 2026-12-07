@@ -6,6 +6,8 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)/.fiber"
 FNN="$ROOT/bin/fnn"
 N="${2:-4}"
+# A .fiber folder whose nodes now run elsewhere must never start here: two copies of one key corrupt channel state.
+if [ -f "$ROOT/MOVED_TO_VPS" ] && [ "${1:-status}" = up ]; then cat "$ROOT/MOVED_TO_VPS"; exit 1; fi
 [ -f "$ROOT/password" ] || (umask 077; openssl rand -hex 24 > "$ROOT/password")
 case "${1:-status}" in
 up)

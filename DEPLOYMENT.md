@@ -1,15 +1,16 @@
 # Deployment
 
-How Dakika is deployed and how to change, restart or check it. Written for AI agents and people picking up this repository. Read all of it before touching anything live. Last verified 7 December 2026.
+How Dakika is deployed and how to change, restart or check it. Written for AI agents and people picking up this repository. Read all of it before touching anything live. Last verified 7 December 2026, after the move to AWS.
 
 ## What runs where
 
 | Part | Where | Address |
 |---|---|---|
 | Web app (`client/`, Next.js) | Vercel project `dakika`, team `eugene-gabriel` | https://dakika.codewitheugene.top |
-| API and WebSockets (`server/`) | The founder's Mac, port 8080, published by Cloudflare tunnel `dakika` | https://dakika-api.codewitheugene.top |
-| Postgres | Docker on the same Mac, port 5433 | local only |
-| Fiber nodes, fnn 0.10.1 | The same Mac. Hub RPC 8300, pool nodes 8301 to 8304, P2P 8400 to 8404 | local only, public testnet |
+| API and WebSockets (`server/`) | AWS EC2 `dakika-backend` (t4g.small, eu-north-1, Elastic IP 51.21.112.212), port 8080, published by Cloudflare tunnel `dakika` | https://dakika-api.codewitheugene.top |
+| Postgres | Docker on the same server, port 5433 | local only |
+| Fiber nodes, fnn 0.10.1 | The same server. Hub RPC 8300, pool nodes 8301 to 8308, all RPC on 127.0.0.1 | RPC local only |
+| Hub P2P | Public on the server, so anyone's Fiber node can open a channel to the hub | `/ip4/51.21.112.212/tcp/8400/p2p/QmePwUKTxEyJqt5K8anqy9V38XvA6sMEA43w1Jc6q7UhTX` |
 
 ```
 browser ──> dakika.codewitheugene.top (Vercel)
@@ -17,9 +18,12 @@ browser ──> dakika.codewitheugene.top (Vercel)
               ▼
             dakika-api.codewitheugene.top (Cloudflare tunnel "dakika") ──> localhost:8080 API ──> nodes on 127.0.0.1:8300-8304
 browser ──> wss://dakika-api.codewitheugene.top/ws/... (WebSockets go direct, a proxy route cannot carry them)
+other people's Fiber nodes ──> 51.21.112.212:8400 (hub P2P only, AWS security group dakika-vps)
 ```
 
-There is no VPS yet. If the Mac sleeps or restarts, the site still loads but the demo says it cannot reach Dakika. Buying a VPS costs money, so ask the owner first.
+The server is reached with `ssh -i ~/.ssh/dakika-aws ubuntu@51.21.112.212`. SSH is open only to the owner's IP in security group `sg-0417269aaf1b5f293`. If the owner's IP changes, add the new one there. AWS CLI access uses the profile `dakika` (`aws login --profile dakika`), never the `default` profile, which belongs to another project.
+
+The founder's Mac still holds a copy of `.fiber/` from before the move, marked with `.fiber/MOVED_TO_VPS`. `nodes.sh up` refuses to start it. Never remove that marker while the server runs those keys.
 
 ## Deploy the web app
 
@@ -44,27 +48,21 @@ Check a deployment with `vercel ls dakika`, and read a failed build with `vercel
 
 ## Deploy or restart the backend
 
-One command brings everything up and is safe to rerun. It starts only what is not already running, then prints a status check.
+Three systemd services run the backend on the server and start on boot. `dakika-fiber` starts the hub and eight pool nodes, `dakika-api` starts Postgres and the API and restarts it if it exits, `dakika-tunnel` runs the Cloudflare tunnel. They were installed by `server/infra/vps/install-services.sh`, after `server/infra/vps/setup.sh` prepared a fresh Ubuntu 24.04 ARM server.
+
+Ship server code from the repository root on the owner's Mac, then restart the API.
 
 ```bash
-server/infra/up.sh
+rsync -az -e "ssh -i $HOME/.ssh/dakika-aws" --exclude node_modules --exclude .fiber --exclude .next --exclude server/tmp --exclude .git --exclude server/.env --exclude docs --exclude specs ./ ubuntu@51.21.112.212:dakika/
 ```
 
 ```bash
-server/infra/up.sh status
+ssh -i ~/.ssh/dakika-aws ubuntu@51.21.112.212 'cd dakika && pnpm install --filter "@dakika/server..." --frozen-lockfile && sudo systemctl restart dakika-api'
 ```
 
-`server/infra/up.sh down` stops the tunnel, the API and the nodes, and leaves Postgres running.
+The API runs migrations on start. Read logs with `journalctl -u dakika-api -f` on the server, and node logs in `~/dakika/.fiber/node<N>/fnn.log`. `systemctl status dakika-fiber dakika-api dakika-tunnel` shows all three.
 
-After changing server code, restart only the API.
-
-```bash
-server/infra/up.sh restart-api
-```
-
-It stops every running API process and waits for it to exit before starting the new one. A plain `kill` can leave the old process serving with the old settings.
-
-The API runs migrations on start. Logs are in `server/tmp/api.log`, `server/tmp/tunnel.log` and `.fiber/node<N>/fnn.log`.
+`server/infra/up.sh` is the old way to run everything on one Mac. It still works for a fresh local setup with its own `.fiber/`.
 
 ## Email
 
@@ -95,14 +93,14 @@ Why not Brevo from codewitheugene.top. That domain's SPF record is `v=spf1 -all`
 
 ## Verify after any change
 
-1. `server/infra/up.sh status` shows `{"status":"ok"}` three times and five nodes on version 0.10.1.
+1. `curl https://dakika-api.codewitheugene.top/health` shows `"status":"ok"`, the hub usable on 0.10.1, and `user_nodes.free` above zero.
 2. `pnpm --dir server test` and `pnpm --dir server test:db` pass, plus `pnpm --dir client lint`.
-3. `pnpm --dir server smoke walkin 2` passes (about 90 seconds). For a change near bookings or deposits, run `smoke all 2` (about 12 minutes). These move real testnet money between the demo accounts.
+3. On the server, `cd dakika/server && pnpm smoke walkin 2` passes (about 90 seconds). For a change near bookings or deposits, run `smoke all 2` (about 12 minutes). These move real testnet money between the demo accounts.
 4. Open https://dakika.codewitheugene.top/demo/live and run one paid minute.
 
 ## Rules that are easy to break
 
-* **Never expose Fiber RPC.** Node RPC listens on 127.0.0.1 only. The tunnel publishes only `localhost:8080`. Never add an ingress rule for ports 8300 to 8304 or 5433.
+* **Never expose Fiber RPC.** Node RPC listens on 127.0.0.1 only. The tunnel publishes only `localhost:8080` and the security group opens only SSH (owner) and the hub's P2P port 8400. Never open ports 8300 to 8308 or 5433.
 * **Never delete or overwrite `.fiber/`.** It holds the node keys and channel state. Losing it loses the channels and their testnet funds. Stop a node before copying its folder, and never restore an old copy over a node that has made newer payments.
 * **Always pass the tunnel config.** `~/.cloudflared/config.yml` belongs to a different project's tunnel (`ahadi`). Every `cloudflared` command for Dakika must use `--config server/infra/cloudflared/config.yml` and tunnel id `65eb236f-dc3c-4f55-864a-40c6961cb06b`, or DNS routes land on the wrong tunnel.
 * **Keep hostnames one level deep.** Cloudflare's free certificate covers `*.codewitheugene.top` only. A name like `api.dakika.codewitheugene.top` fails TLS.
@@ -129,11 +127,12 @@ cloudflared tunnel --config server/infra/cloudflared/config.yml route dns --over
 | Symptom | Cause | Fix |
 |---|---|---|
 | Vercel build says "No Next.js version detected" | Project Root Directory is not `client` | Set it in the Vercel project settings, or deploy the CLI from the repository root |
-| Site loads, demo says it cannot reach Dakika | API or tunnel down, usually the Mac slept | `server/infra/up.sh` |
+| Site loads, demo says it cannot reach Dakika | API or tunnel down | `sudo systemctl restart dakika-api dakika-tunnel` on the server |
 | `/api/...` returns 502 from Cloudflare | Tunnel down, or a proxy that forwards `cf-*` headers | Check `up.sh status`, keep the proxy route |
 | API exits at start with a leader lock message | Another API process holds the lock | `kill $(cat server/tmp/api.pid)`, wait 5 seconds, run `up.sh` |
 | Payments fail with no route | A node's view of the network is stale after sleep | The API reconnects to the hub on its own. If it persists, restart that node with `nodes.sh down` then `nodes.sh up 4` |
 | Nobody receives sign in codes | `EMAIL_TRANSPORT` is still `file`, the SMTP password changed, or `SMTP_USER` is not the mailbox name (Truehost answers `535 Incorrect authentication data`) | Check `grep email_send_failed server/tmp/api.log` and the `email_messages` table |
-| A demo student runs out of money | Judges spent it, there is no automatic refill yet | Rerun `pnpm --dir server demo:provision` |
+| A demo student runs out of money | The automatic refill could not keep up | Check `journalctl -u dakika-api | grep refill`, or rerun `pnpm demo:provision` on the server |
+| New sign ups wait for a payment account | No free pool node (`user_nodes.free` is 0 on `/health`) | Start another node with `nodes.sh up 9`, fund it with `fund.mjs`, register it with `pnpm pool:register pool=http://127.0.0.1:8309` |
 
 More background is in [docs/7. build-steps/09-deploy-and-operations-runbook.md](docs/7.%20build-steps/09-deploy-and-operations-runbook.md) and [docs/7. build-steps/10-build-log.md](docs/7.%20build-steps/10-build-log.md).
