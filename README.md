@@ -13,7 +13,7 @@ Built for the Show Me the Use Case Fiber Network Product Hackathon, 4 to 18 Dece
 | Both sides of a lesson in one window | https://dakika.codewitheugene.top/demo/live |
 | The app | https://dakika.codewitheugene.top |
 | Live health, including payments in the last 24 hours | https://dakika-api.codewitheugene.top/health |
-| Demo video | _to be added_ |
+| Demo video, 2 minutes 31 seconds | https://youtu.be/939QgSY21tk |
 
 On `/demo/live` the student starts a session on the right and the tutor's earnings rise on the left, one Fiber payment per billed minute. Press "Drop the connection" on either side and payment stops. The demo bills a minute every 15 seconds so you can see it move.
 

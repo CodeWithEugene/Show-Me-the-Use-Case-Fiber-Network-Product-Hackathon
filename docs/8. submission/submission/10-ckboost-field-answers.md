@@ -27,6 +27,7 @@ Missing. Pick one. "Dakika" is fine.
 > What are you building, who is it for, what can users do?
 
 Facts.
+* Demo video https://youtu.be/939QgSY21tk
 * For independent online tutors in Kenya who teach students abroad, and the students or parents who pay them.
 * A booking holds a 10 minute deposit in a Fiber hold invoice. During the lesson the student pays the tutor once a billed minute over Fiber. A student no-show pays the tutor, a tutor no-show returns the deposit.
 * Live at https://dakika.codewitheugene.top, side by side demo at `/demo/live`.

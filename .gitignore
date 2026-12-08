@@ -21,3 +21,10 @@ server/tmp/
 # local tooling, kept on disk but not published
 .specify/
 .claude/skills/
+
+# rendered video and audio samples, kept locally and uploaded to YouTube
+video/*.mp4
+video/voice-samples/
+video/music-samples/
+video/Dakika-thumbnail.png
+.DS_Store
